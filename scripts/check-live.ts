@@ -1,7 +1,8 @@
 /**
  * Reads the cache files of the Aviation Weather Center, which have all current reports, and fails when
- * something in them is not read, or is not the same after writing it. Then what AWC sends has changed,
- * and `scripts/generate/` needs another correction.
+ * something in them is not read, is not the same after writing it, does not become good GeoJSON, or has
+ * another flight category than AWC gives. Then what AWC sends has changed, and `scripts/generate/` may
+ * need another correction.
  *
  * It is not a part of `npm run check`, so that AWC being down never blocks a change. Run it with
  * `npm run check:live`, which builds the packages first.
@@ -17,18 +18,36 @@ import { buildPireps, parsePireps } from "@avwx-ts/awc-parser/pirep";
 import { buildSigmets, parseSigmets } from "@avwx-ts/awc-parser/sigmet";
 import { buildStations, parseStations } from "@avwx-ts/awc-parser/station";
 import { buildTafs, parseTafs } from "@avwx-ts/awc-parser/taf";
+import {
+  gairmetsToGeoJson,
+  metarsToGeoJson,
+  pirepsToGeoJson,
+  sigmetsToGeoJson,
+  stationsToGeoJson,
+  tafsToGeoJson,
+} from "@avwx-ts/geojson/awc";
+import type { MetarProperties, ToGeoJsonOptions } from "@avwx-ts/geojson";
 import { getCacheUrl, type Product } from "@avwx-ts/request";
 import type { XmlAdapter } from "@xmlez/adapter";
 import { saxAdapter } from "@xmlez/adapter-sax";
+import type { FeatureCollection, Geometry } from "geojson";
+
+import { badFeatures } from "./check-live/geojson-problems.ts";
 
 const TIMEOUT_MS = 30_000;
 const SHOWN = 10;
+
+const NO_POSITION = "has no position";
+/** AWC does not know the position of some stations: of 4 in 100 on December 26, 2026. */
+const MOST_WITHOUT_POSITION = 0.1;
 
 /** What is wrong with the current file of `product`, one line for each kind of problem. */
 async function problemsOf<T extends { readonly data: object }>(
   product: Product,
   parse: (xml: string, adapter: XmlAdapter, options: ParseOptions) => T,
   build: (response: T, adapter: XmlAdapter) => string,
+  toGeoJson: (response: T, options: ToGeoJsonOptions) => FeatureCollection<Geometry, unknown>,
+  compare: (response: T, properties: readonly unknown[]) => readonly string[] = () => [],
 ): Promise<readonly string[]> {
   const response = await fetch(getCacheUrl(product), {
     headers: { "user-agent": "avwx-ts-check" },
@@ -47,24 +66,65 @@ async function problemsOf<T extends { readonly data: object }>(
   });
   const reports = Object.values(read.data).find(Array.isArray)?.length ?? 0;
   const sent = Number(/num_results="(\d+)"/.exec(xml)?.[1]);
-  console.log(`${product}: read ${reports} of ${sent}`);
+  const left: string[] = [];
+  const collection = toGeoJson(read, {
+    onReport: ({ path, message }) => left.push(`${path} ${message}`),
+  }) as FeatureCollection;
+  const bad = badFeatures(collection);
+  console.log(`${product}: read ${reports} of ${sent}, as ${collection.features.length} features`);
+  const withoutPosition = left.filter((text) => text.endsWith(NO_POSITION)).length;
+  if (withoutPosition > 0) {
+    console.log(`${product}: ${withoutPosition} have no position`);
+  }
   return [
     ...[...counts].slice(0, SHOWN).map(([text, count]) => `${count} times ${text}`),
     ...(reports === sent ? [] : [`${sent - reports} reports are missing`]),
     ...(isDeepStrictEqual(parse(build(read, saxAdapter), saxAdapter, {}), read)
       ? []
       : ["is not the same after writing it"]),
+    ...(bad.length === 0
+      ? []
+      : [`${bad.length} features are not good GeoJSON, such as ${JSON.stringify(bad[0])}`]),
+    ...left.filter((text) => !text.endsWith(NO_POSITION)).slice(0, SHOWN),
+    ...(withoutPosition <= reports * MOST_WITHOUT_POSITION
+      ? []
+      : [`${withoutPosition} have no position`]),
+    ...compare(
+      read,
+      collection.features.map(({ properties }) => properties),
+    ),
   ].map((problem) => `${product}: ${problem}`);
+}
+
+/** The METARs whose flight category is not that of AWC. */
+function otherCategories(
+  { data }: ReturnType<typeof parseMetars>,
+  properties: readonly unknown[],
+): readonly string[] {
+  // By their text, since METARs without a position have no feature.
+  const categories = new Map(
+    properties.map((one) => {
+      const { rawText, flightCategory = "" } = one as MetarProperties;
+      return [rawText, flightCategory];
+    }),
+  );
+  const others = (data.METAR ?? []).filter(({ raw_text, flight_category = "" }) => {
+    const category = categories.get(raw_text);
+    return category !== undefined && category !== flight_category;
+  });
+  return others.length === 0
+    ? []
+    : [`${others.length} have another flight category, such as ${others[0]?.raw_text}`];
 }
 
 const problems = (
   await Promise.all([
-    problemsOf("metar", parseMetars, buildMetars),
-    problemsOf("taf", parseTafs, buildTafs),
-    problemsOf("pirep", parsePireps, buildPireps),
-    problemsOf("sigmet", parseSigmets, buildSigmets),
-    problemsOf("gairmet", parseGairmets, buildGairmets),
-    problemsOf("station", parseStations, buildStations),
+    problemsOf("metar", parseMetars, buildMetars, metarsToGeoJson, otherCategories),
+    problemsOf("taf", parseTafs, buildTafs, tafsToGeoJson),
+    problemsOf("pirep", parsePireps, buildPireps, pirepsToGeoJson),
+    problemsOf("sigmet", parseSigmets, buildSigmets, sigmetsToGeoJson),
+    problemsOf("gairmet", parseGairmets, buildGairmets, gairmetsToGeoJson),
+    problemsOf("station", parseStations, buildStations, stationsToGeoJson),
   ])
 ).flat();
 

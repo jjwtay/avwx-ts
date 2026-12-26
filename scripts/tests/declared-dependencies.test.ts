@@ -36,6 +36,8 @@ describe("the packages", () => {
     expect(packages.map(({ manifest }) => manifest.name)).toEqual([
       "@avwx-ts/awc-parser",
       "@avwx-ts/awc",
+      "@avwx-ts/derive",
+      "@avwx-ts/geojson",
       "@avwx-ts/request",
     ]);
   });

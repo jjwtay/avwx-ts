@@ -6,6 +6,8 @@ This repository houses the `@avwx-ts` packages: typed libraries for aviation wea
 
 - **`@avwx-ts/awc`** (`packages/awc`): types for the XML of AWC, with an entry point for each product. Generated, types only.
 - **`@avwx-ts/awc-parser`** (`packages/awc-parser`): parses and builds it, also with an entry point for each product. Generated core, hand-written API.
+- **`@avwx-ts/derive`** (`packages/derive`): calculates the ceiling and the flight category, from plain objects. Hand-written, without dependencies.
+- **`@avwx-ts/geojson`** (`packages/geojson`): converts reports to GeoJSON. The properties are the same for all formats, and each format has an entry point, such as `/awc`. Hand-written; it needs the types of a format, and not its parser.
 - **`@avwx-ts/request`** (`packages/request`): the URLs of the API and the cache files of AWC. Hand-written, without dependencies.
 
 ## Tech Stack & Tooling
@@ -28,6 +30,7 @@ This repository houses the `@avwx-ts` packages: typed libraries for aviation wea
 - **The Schemas of AWC Are Not Enough:** What AWC sends differs from them. Corrections are a list in `scripts/generate/` with a reason for each; the copies of the schemas stay as published. `npm run check:live` finds new differences in all current reports.
 - **The Document Is Faithful, and Reading Is Tolerant:** What cannot be read is left out and reported, never lost silently.
 - **Units Are in the Names** of all that is not a parsed document, such as `windSpeedKt`.
+- **Placeholders End at GeoJSON:** AWC writes `-99.99`, `9999`, `null00`, `UNK` and more where it does not know something. The parser keeps them, and `geojson` leaves them out.
 - **No Fetching and No Map Libraries.** Nothing here depends on one, or converts to the styles of one.
 - **Fixtures:** Documents of AWC are in the public domain and can be committed, with their source. Those of others only when their license allows it.
 

@@ -9,6 +9,12 @@
     },
     {
       "path": "packages/request/tsconfig.build.json"
+    },
+    {
+      "path": "packages/derive/tsconfig.build.json"
+    },
+    {
+      "path": "packages/geojson/tsconfig.build.json"
     }
   ]
 }

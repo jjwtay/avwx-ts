@@ -5,19 +5,23 @@ Typed libraries for aviation weather: METAR, TAF, PIREP, SIGMET and G-AIRMET, in
 | Package                                      | What it is                                               |
 | -------------------------------------------- | -------------------------------------------------------- |
 | [`@avwx-ts/awc-parser`](packages/awc-parser) | Parses and builds the XML of the Aviation Weather Center |
+| [`@avwx-ts/geojson`](packages/geojson)       | Converts the reports to GeoJSON, with typed properties   |
+| [`@avwx-ts/derive`](packages/derive)         | Calculates the ceiling and the flight category           |
 | [`@avwx-ts/request`](packages/request)       | The URLs of its API and its cache files                  |
 | [`@avwx-ts/awc`](packages/awc)               | Types for its XML                                        |
 
 ```ts
 import { parseMetars } from "@avwx-ts/awc-parser/metar";
+import { metarsToGeoJson } from "@avwx-ts/geojson/awc";
 import { getMetarUrl } from "@avwx-ts/request";
 import { saxAdapter } from "@xmlez/adapter-sax";
 
 const response = await fetch(getMetarUrl({ ids: ["KJFK", "EGLL"] }));
-const { data } = parseMetars(await response.text(), saxAdapter);
+const { features } = metarsToGeoJson(parseMetars(await response.text(), saxAdapter));
+features.map(({ properties }) => `${properties.stationId}: ${properties.flightCategory}`);
 ```
 
-GeoJSON, symbols and IWXXM are to come: the [plan](PLAN.md) has the scope and the order. Nothing here is official, and nothing replaces a weather briefing.
+Symbols and IWXXM are to come: the [plan](PLAN.md) has the scope and the order. Nothing here is official, and nothing replaces a weather briefing.
 
 ## Development
 

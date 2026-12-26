@@ -45,7 +45,7 @@ Measured on December 26, 2026, with parsers generated from the unmodified schema
   - PIREP: `wx_string` becomes optional.
   - Stations: `icao_id` becomes optional, and so do `latitude`, `longitude` and `site`, which the other three do not all have.
   - G-AIRMET: six elements get the names they really have, `tag` is added, `altitude` can repeat and has `level_ft_msl`, and `fzl_altitude` has elements in place of attributes. `forecastHour` is really called `roughly_the_number_of_hours_between_the_issue_time_and_the_valid_time`.
-- **A station without a coordinate is most likely at zero.** Of 9,968 stations none has a coordinate or an elevation of 0, and the Greenwich Lightship has no longitude. METARs and TAFs do have zeros. The parser leaves the coordinate out, and `geojson` has to decide.
+- **A station without a coordinate is most likely at zero.** Of 9,968 stations none has a coordinate or an elevation of 0, and the Greenwich Lightship has no longitude. METARs and TAFs do have zeros. The parser leaves the coordinate out, and `geojson` takes it as 0 when only one is missing.
 - **Altitudes of G-AIRMETs are text,** since AWC writes `SFC`, `FZL` and leftovers such as `null00`, `SFC00`, `-1` and nothing at all. The parser keeps them, and `geojson` turns them into numbers, the surface, the freezing level or no value.
 - **G-AIRMETs cover the 48 contiguous states only.** The AIRMETs of Alaska are not in this XML, but AWC lists IWXXM for them.
 - **The older endpoints of SIGMET differ too.** `airsigmet` sends `movement_spd_kt` for `movement_speed_kt`, and `isigmet` sends `ISIGMET` for `SIGMET`. The endpoint `sigmet` is valid, and had as many reports as both together.
@@ -72,10 +72,12 @@ A check against the live cache files is a command of its own, `npm run check:liv
 ## GeoJSON
 
 - **One set of properties for both formats,** with the unit in the name, such as `windSpeedKt`. IWXXM is converted to it.
-- **Every feature has the raw text,** where the report has one, and the times from which and until which it is valid.
+- **Every feature has the raw text,** where the report has one, and the times that the report has: of an observation, from which and until which it is valid, or the one moment that a G-AIRMET is for.
 - **A TAF is a feature for each forecast period.** Temporary and probable changes are marked as such, not merged.
 - **Areas follow RFC 7946:** closed, counterclockwise, and split where they cross the antimeridian, which SIGMETs of the Pacific do.
 - A freezing level is a line, not an area.
+- **What AWC writes for something unknown is left out.** That is -99.99 for both coordinates and 9999 for an elevation, of 4 stations in 100, and an altitude of 0 in a PIREP, which is for `FLDURD`, `FLDURC` and `FLUNKN`. A report without a position has no feature, and is reported.
+- **The flight category is calculated,** and not taken from AWC, so that it means the same for TAFs and IWXXM. It was that of AWC for all 5,076 METARs, also where AWC gives none.
 
 ## Symbols
 
@@ -96,7 +98,7 @@ A check against the live cache files is a command of its own, `npm run check:liv
 
 1. **AWC, 0.1.0** (done, not released)**:** `awc`, `awc-parser` and `request`, for METAR, TAF, SIGMET, G-AIRMET, PIREP and stations.
    - Done when every report of the cache files is read with nothing reported, and written back to a document that reads the same.
-2. **GeoJSON, 0.2.0:** `geojson` for all six, and `derive` with flight category and ceiling.
+2. **GeoJSON, 0.2.0** (done, not released)**:** `geojson` for all six, and `derive` with flight category and ceiling.
    - Done when the flight category that is calculated is that of AWC for all current METARs, or each difference is explained.
 3. **Symbols, 0.3.0:** PIREPs, then station plots and wind barbs, then styles of areas, in the style `awc`.
 4. **IWXXM, 0.4.0:** types, parser and GeoJSON, once the size is measured.

@@ -135,7 +135,7 @@ export interface ReportedTurbulence extends ReportedLayer {
 
 /** Icing that an aircraft reports. */
 export interface ReportedIcing extends ReportedLayer {
-  /** `NEG` or `NEGclr` for none, or such as `TRC`, `LGT`, `MOD` or `SEV`. */
+  /** `NEG` for none, `NEGclr` for none that AWC infers and the pilot has not said, or such as `TRC`, `LGT`, `MOD` or `SEV`. */
   readonly intensity?: string;
   /** `RIME`, `CLEAR` or `MIXED`. */
   readonly type?: string;
@@ -171,13 +171,16 @@ export interface SigmetProperties {
   readonly seriesId?: string;
   readonly validFrom?: string;
   readonly validTo?: string;
-  /** Such as `TS`, `TURB`, `ICE`, `MTW`, `VA` or `TC`. */
+  /** Such as `TS`, `CONV` for a convective SIGMET, `TURB`, `ICE`, `MTW`, `VA` or `TC`. */
   readonly hazard?: string;
   /** More about the hazard: `SEV`, `EMBD`, or the name of a volcano or cyclone. */
   readonly qualifier?: string;
   readonly baseFtMsl?: number;
   readonly topFtMsl?: number;
-  /** Where it moves, as a point of the compass such as `SW`. */
+  /**
+   * Where it moves to: a point of the compass such as `SW`, or for a convective SIGMET degrees such as
+   * `60`.
+   */
   readonly movementDirection?: string;
   readonly movementSpeedKt?: number;
   /** `NC` for no change, `INTSF` when it gets stronger, `WKN` when it gets weaker. */

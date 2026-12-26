@@ -90,6 +90,9 @@ A check against the live cache files is a command of its own, `npm run check:liv
 - **A station plot has the layout of AWC,** and its three sets of units. Wind barbs are longer than there, so that the texts do not hide them.
 - **Weather is drawn by the symbols of WMO** for present weather, which are drawn here and not copied. It has room for two groups; 1 of 5,076 METARs had three.
 - **Calm is a ring and variable wind a dashed ring.** AWC has the same circle for both.
+- **No icing that AWC infers is paler** than what the pilot says, which goes before it. `NEGclr` came with aircraft that seemed clear of clouds: 5 of 590 reports, in one of which the pilot said it too.
+- **Areas have one color for each hazard,** near to those of AWC. The edge of a SIGMET is solid, and that of a G-AIRMET dashed and thinner. The text has the hazard and its heights, so that the color is not the only sign.
+- **Convective SIGMETs come and go,** with a hazard that the schema does not mention, `CONV`, and their movement in degrees. `MOV FROM 240` is 60, so it is where they move to.
 - **Artwork:** WorldWeatherSymbols of the OGC has 541 symbols of WMO and ICAO under CC BY 4.0, which needs attribution. For icing and turbulence it has only moderate and severe, so the others are drawn here. The icons of AWC are not copied.
 
 ## IWXXM
@@ -105,7 +108,7 @@ A check against the live cache files is a command of its own, `npm run check:liv
    - Done when every report of the cache files is read with nothing reported, and written back to a document that reads the same.
 2. **GeoJSON, 0.2.0** (done, not released)**:** `geojson` for all six, and `derive` with flight category and ceiling.
    - Done when the flight category that is calculated is that of AWC for all current METARs, or each difference is explained.
-3. **Symbols, 0.3.0:** PIREPs, then station plots and wind barbs, then styles of areas, in the style `awc`.
+3. **Symbols, 0.3.0** (done, not released)**:** PIREPs, then station plots and wind barbs, then styles of areas, in the style `awc`.
 4. **IWXXM, 0.4.0:** types, parser and GeoJSON, once the size is measured.
 5. **The style `icao`,** after its conventions are checked against the documents of ICAO and WMO, with the products that only IWXXM has.
 

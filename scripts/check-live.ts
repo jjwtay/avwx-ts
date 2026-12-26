@@ -27,6 +27,8 @@ import {
   tafsToGeoJson,
 } from "@avwx-ts/geojson/awc";
 import type {
+  GairmetProperties,
+  SigmetProperties,
   MetarProperties,
   PirepProperties,
   SurfaceWeather,
@@ -34,7 +36,13 @@ import type {
 } from "@avwx-ts/geojson";
 import { getCacheUrl, type Product } from "@avwx-ts/request";
 import type { XmlAdapter } from "@xmlez/adapter";
-import { type PirepWeather, pirepSymbol, stationSymbol } from "@avwx-ts/symbols";
+import {
+  type PirepWeather,
+  pirepSymbol,
+  stationSymbol,
+  gairmetStyle,
+  sigmetStyle,
+} from "@avwx-ts/symbols";
 import { saxAdapter } from "@xmlez/adapter-sax";
 import type { FeatureCollection, Geometry } from "geojson";
 
@@ -139,6 +147,12 @@ function unknownWeather(_response: unknown, properties: readonly unknown[]): rea
     : [`${unknown.length} have weather or clouds without a symbol, such as ${unknown[0]}`];
 }
 
+/** The labels of areas whose hazard has no style. */
+function unknownHazards(labels: readonly string[]): readonly string[] {
+  const unknown = labels.filter((label) => label.includes("unknown hazard"));
+  return unknown.length === 0 ? [] : [`areas have no style: ${[...new Set(unknown)].join("; ")}`];
+}
+
 /** The intensities of PIREPs that have no symbol of their own. */
 function unknownIntensities(_response: unknown, properties: readonly unknown[]): readonly string[] {
   const layers = (properties as readonly PirepProperties[]).flatMap(
@@ -164,8 +178,21 @@ const problems = (
     ]),
     problemsOf("taf", parseTafs, buildTafs, tafsToGeoJson, unknownWeather),
     problemsOf("pirep", parsePireps, buildPireps, pirepsToGeoJson, unknownIntensities),
-    problemsOf("sigmet", parseSigmets, buildSigmets, sigmetsToGeoJson),
-    problemsOf("gairmet", parseGairmets, buildGairmets, gairmetsToGeoJson),
+    problemsOf("sigmet", parseSigmets, buildSigmets, sigmetsToGeoJson, (_response, properties) =>
+      unknownHazards(
+        (properties as readonly SigmetProperties[]).map((one) => sigmetStyle(one).label),
+      ),
+    ),
+    problemsOf(
+      "gairmet",
+      parseGairmets,
+      buildGairmets,
+      gairmetsToGeoJson,
+      (_response, properties) =>
+        unknownHazards(
+          (properties as readonly GairmetProperties[]).map((one) => gairmetStyle(one).label),
+        ),
+    ),
     problemsOf("station", parseStations, buildStations, stationsToGeoJson),
   ])
 ).flat();

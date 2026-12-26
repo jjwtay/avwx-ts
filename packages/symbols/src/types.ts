@@ -20,6 +20,8 @@ export interface MapSymbol {
 export interface PirepColors {
   /** Of what the pilot says is not there. */
   readonly none: string;
+  /** Of icing that the pilot has not said is not there, but that AWC infers is not: `NEGclr`. */
+  readonly inferred: string;
   /** Up to light. */
   readonly light: string;
   /** From light to moderate, to moderate. */
@@ -179,4 +181,78 @@ export interface StationSymbolOptions {
    * @defaultValue false
    */
   readonly isSouthern?: boolean;
+}
+
+/** How to draw an area or a line. It is plain data, for the style of any map. */
+export interface AreaStyle {
+  /** Of the edge and of the filling, as CSS writes it. */
+  readonly color: string;
+  /** Of the edge, in pixels. */
+  readonly width: number;
+  /** The lengths of dashes and gaps in pixels, or none for a solid edge. */
+  readonly dashes: readonly number[];
+  /** From 0 to 1. It is 0 for what is a line. */
+  readonly fillOpacity: number;
+  /** A short text for the map, such as `SEV TURB` over `250-390`, with a line break between them. */
+  readonly text: string;
+  /** What it says, in English. */
+  readonly label: string;
+}
+
+/** The colors of areas, by the kind of the hazard. */
+export interface AreaColors {
+  readonly thunderstorm: string;
+  /** Of mountain waves too. */
+  readonly turbulence: string;
+  readonly icing: string;
+  readonly freezingLevel: string;
+  /** Of low ceilings and visibility. */
+  readonly ifr: string;
+  readonly mountainObscuration: string;
+  readonly windShear: string;
+  readonly surfaceWind: string;
+  /** Of volcanic ash, and of radioactive clouds. */
+  readonly ash: string;
+  readonly cyclone: string;
+  /** Of storms of dust and of sand. */
+  readonly dust: string;
+  readonly unknown: string;
+}
+
+/** How areas are styled. */
+export interface AreaStyleOptions {
+  /** The colors that are not the usual ones. */
+  readonly colors?: Partial<AreaColors>;
+}
+
+/** What the style of a SIGMET depends on. The `SigmetProperties` of `@avwx-ts/geojson` are one. */
+export interface SigmetArea {
+  /** The code of AWC, such as `TS`, `CONV`, `TURB`, `ICE`, `MTW`, `VA` or `TC`. */
+  readonly hazard?: string;
+  /** Such as `SEV` or `EMBD`, or the name of a volcano or a cyclone. */
+  readonly qualifier?: string;
+  readonly baseFtMsl?: number;
+  readonly topFtMsl?: number;
+  /** Where it moves to: a point of the compass such as `NE`, or degrees such as `60`. */
+  readonly movementDirection?: string;
+  readonly movementSpeedKt?: number;
+  /** `NC`, `INTSF` or `WKN`. */
+  readonly change?: string;
+}
+
+/** A height in feet above the sea, the surface, or the freezing level. */
+export type AreaAltitude = number | "SFC" | "FZL";
+
+/** What the style of a G-AIRMET depends on. The `GairmetProperties` of `@avwx-ts/geojson` are one. */
+export interface GairmetArea {
+  /** The code of AWC, such as `ICE`, `TURB-HI`, `IFR` or `FZLVL`. */
+  readonly hazard?: string;
+  readonly severity?: string;
+  readonly dueTo?: string;
+  readonly baseFtMsl?: AreaAltitude;
+  readonly topFtMsl?: AreaAltitude;
+  /** The height of a freezing level. */
+  readonly levelFtMsl?: AreaAltitude;
+  readonly freezingLevelBaseFtMsl?: AreaAltitude;
+  readonly freezingLevelTopFtMsl?: AreaAltitude;
 }

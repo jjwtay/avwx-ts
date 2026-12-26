@@ -7,4 +7,4 @@
 "@avwx-ts/symbols": minor
 ---
 
-Types, a parser and a builder for the METARs, TAFs, PIREPs, SIGMETs, G-AIRMETs and stations of the Aviation Weather Center, the URLs of its API and cache files, their conversion to GeoJSON, the ceiling and the flight category, and symbols as SVG for PIREPs, stations, weather and wind.
+Types, a parser and a builder for the METARs, TAFs, PIREPs, SIGMETs, G-AIRMETs and stations of the Aviation Weather Center, the URLs of its API and cache files, their conversion to GeoJSON, the ceiling and the flight category, symbols as SVG for PIREPs, stations, weather and wind, and styles for SIGMETs and G-AIRMETs.

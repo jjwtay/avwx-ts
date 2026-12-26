@@ -2,14 +2,14 @@
 
 Typed libraries for aviation weather: METAR, TAF, PIREP, SIGMET and G-AIRMET, in the XML of the Aviation Weather Center and, later, in IWXXM.
 
-| Package                                      | What it is                                                 |
-| -------------------------------------------- | ---------------------------------------------------------- |
-| [`@avwx-ts/awc-parser`](packages/awc-parser) | Parses and builds the XML of the Aviation Weather Center   |
-| [`@avwx-ts/geojson`](packages/geojson)       | Converts the reports to GeoJSON, with typed properties     |
-| [`@avwx-ts/derive`](packages/derive)         | Calculates the ceiling and the flight category             |
-| [`@avwx-ts/request`](packages/request)       | The URLs of its API and its cache files                    |
-| [`@avwx-ts/symbols`](packages/symbols)       | Draws PIREPs, station plots, weather and wind barbs as SVG |
-| [`@avwx-ts/awc`](packages/awc)               | Types for its XML                                          |
+| Package                                      | What it is                                                                                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`@avwx-ts/awc-parser`](packages/awc-parser) | Parses and builds the XML of the Aviation Weather Center                                     |
+| [`@avwx-ts/geojson`](packages/geojson)       | Converts the reports to GeoJSON, with typed properties                                       |
+| [`@avwx-ts/derive`](packages/derive)         | Calculates the ceiling and the flight category                                               |
+| [`@avwx-ts/request`](packages/request)       | The URLs of its API and its cache files                                                      |
+| [`@avwx-ts/symbols`](packages/symbols)       | Draws PIREPs, station plots, weather and wind barbs as SVG, and styles SIGMETs and G-AIRMETs |
+| [`@avwx-ts/awc`](packages/awc)               | Types for its XML                                                                            |
 
 ```ts
 import { parseMetars } from "@avwx-ts/awc-parser/metar";
@@ -22,7 +22,7 @@ const { features } = metarsToGeoJson(parseMetars(await response.text(), saxAdapt
 features.map(({ properties }) => `${properties.stationId}: ${properties.flightCategory}`);
 ```
 
-More symbols and IWXXM are to come: the [plan](PLAN.md) has the scope and the order. Nothing here is official, and nothing replaces a weather briefing.
+IWXXM is to come: the [plan](PLAN.md) has the scope and the order. Nothing here is official, and nothing replaces a weather briefing.
 
 ## Development
 

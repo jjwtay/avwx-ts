@@ -13,6 +13,7 @@ import { TURBULENCE, UNKNOWN_TURBULENCE, WIND_SHEAR } from "./turbulence.js";
 /** Dark enough for lines on a light map, and with their halo on a dark one. */
 const COLORS: PirepColors = {
   none: "#1d4ed8",
+  inferred: "#8ba6ea",
   light: "#15803d",
   moderate: "#d97706",
   severe: "#b91c1c",
@@ -31,9 +32,6 @@ const AIRCRAFT: Glyph = {
 
 const SHEAR = "LLWS";
 
-/** The code that AWC uses for no icing in clear air. */
-const SAME_AS: Readonly<Partial<Record<string, string>>> = { NEGclr: "NEG" };
-
 /**
  * The strongest of `layers`. One whose intensity is not known is stronger than none, since something
  * was reported, and weaker than all others, since they say more.
@@ -43,15 +41,12 @@ function strongest(
   glyphs: ReadonlyMap<string, Glyph>,
   unknown: Glyph,
 ): readonly Glyph[] {
-  const [none, ...others] = glyphs.values();
-  const order = [none, unknown, ...others];
-  const reported = new Set(
-    layers.map(({ intensity = "" }) => {
-      const code = Object.hasOwn(SAME_AS, intensity) ? SAME_AS[intensity] : intensity;
-      return glyphs.get(code ?? "") ?? unknown;
-    }),
+  const none = glyphs.get("NEG");
+  const order = [...glyphs.values()].flatMap((glyph) =>
+    glyph === none ? [glyph, unknown] : [glyph],
   );
-  const found = order.findLast((glyph) => glyph !== undefined && reported.has(glyph));
+  const reported = new Set(layers.map(({ intensity = "" }) => glyphs.get(intensity) ?? unknown));
+  const found = order.findLast((glyph) => reported.has(glyph));
   return found === undefined ? [] : [found];
 }
 

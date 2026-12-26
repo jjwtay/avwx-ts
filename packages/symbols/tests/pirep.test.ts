@@ -5,6 +5,9 @@ import { pirepSymbol, type PirepWeather } from "../src/index.js";
 const turbulence = (intensity: string): PirepWeather => ({ turbulence: [{ intensity }] });
 const icing = (intensity: string): PirepWeather => ({ icing: [{ intensity }] });
 
+const labelOf = (...codes: readonly string[]): string =>
+  pirepSymbol({ icing: codes.map((intensity) => ({ intensity })) }).label;
+
 describe("pirepSymbol", () => {
   it.each([
     ["NEG", "No turbulence"],
@@ -23,7 +26,7 @@ describe("pirepSymbol", () => {
 
   it.each([
     ["NEG", "No icing"],
-    ["NEGclr", "No icing"],
+    ["NEGclr", "No icing, inferred"],
     ["TRC", "Trace icing"],
     ["TRC-LGT", "Trace to light icing"],
     ["LGT", "Light icing"],
@@ -58,6 +61,16 @@ describe("pirepSymbol", () => {
       pirepSymbol(report, { colors }).svg.replace(/<title>.*<\/title>/, ""),
     );
     expect(new Set(images).size).toBe(20);
+  });
+
+  it("draws no icing paler when AWC infers it, and prefers what the pilot says", () => {
+    const [said, inferred] = ["NEG", "NEGclr"].map((intensity) => pirepSymbol(icing(intensity)));
+    expect(inferred?.svg).not.toContain("#1d4ed8");
+    expect(said?.svg).toContain("#1d4ed8");
+    expect(inferred?.key).not.toBe(said?.key);
+    expect(labelOf("NEGclr", "NEG")).toBe("No icing");
+    expect(labelOf("NEGclr", "TRC")).toBe("Trace icing");
+    expect(labelOf("NEGclr", "?")).toBe("Icing of unknown intensity");
   });
 
   it("draws an aircraft when it reports neither", () => {

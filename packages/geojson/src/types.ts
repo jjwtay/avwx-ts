@@ -162,15 +162,19 @@ export interface PirepProperties extends Wind {
   readonly rawText?: string;
 }
 
-/** The properties of a SIGMET. Its geometry is an area, several, or a line. */
-export interface SigmetProperties {
-  readonly product: "sigmet";
+/** What SIGMETs and AIRMETs have of a hazard. */
+export interface HazardArea {
   /** The flight information region, or the office that issued it. */
   readonly firId?: string;
   readonly firName?: string;
   readonly seriesId?: string;
   readonly validFrom?: string;
   readonly validTo?: string;
+  /**
+   * When the hazard is expected there. It is only there for where a hazard will be, after a feature
+   * for where it is. Only IWXXM has this.
+   */
+  readonly expectedAt?: string;
   /** Such as `TS`, `CONV` for a convective SIGMET, `TURB`, `ICE`, `MTW`, `VA` or `TC`. */
   readonly hazard?: string;
   /** More about the hazard: `SEV`, `EMBD`, or the name of a volcano or cyclone. */
@@ -185,7 +189,25 @@ export interface SigmetProperties {
   readonly movementSpeedKt?: number;
   /** `NC` for no change, `INTSF` when it gets stronger, `WKN` when it gets weaker. */
   readonly change?: string;
+  /** Not there for IWXXM, which has no raw text. */
   readonly rawText?: string;
+}
+
+/**
+ * The properties of a SIGMET. Its geometry is an area, several, or a line, and a point for where only
+ * the center of a cyclone is known.
+ */
+export interface SigmetProperties extends HazardArea {
+  readonly product: "sigmet";
+}
+
+/** The properties of an AIRMET of IWXXM. Its geometry is an area, or several. */
+export interface AirmetProperties extends HazardArea, Wind {
+  readonly product: "airmet";
+  /** The visibility, when it is what the AIRMET is about. */
+  readonly visibilitySm?: number;
+  /** What makes the visibility bad, such as `BR`. */
+  readonly weather?: string;
 }
 
 /** A height in feet above the sea, the surface, or the freezing level. */

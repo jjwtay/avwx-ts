@@ -17,6 +17,9 @@
     },
     {
       "path": "../derive/tsconfig.build.json"
+    },
+    {
+      "path": "../iwxxm/tsconfig.build.json"
     }
   ]
 }

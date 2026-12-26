@@ -1,7 +1,7 @@
 /**
  * Reads the cache files of the Aviation Weather Center, which have all current reports, and fails when
  * something in them is not read, is not the same after writing it, does not become good GeoJSON, or has
- * another flight category than AWC gives. Then what AWC sends has changed, and `scripts/generate/` may
+ * another flight category than AWC gives. It also compares IWXXM of AWC with this XML. Then what AWC sends has changed, and `scripts/generate/` may
  * need another correction.
  *
  * It is not a part of `npm run check`, so that AWC being down never blocks a change. Run it with
@@ -47,6 +47,7 @@ import { saxAdapter } from "@xmlez/adapter-sax";
 import type { FeatureCollection, Geometry } from "geojson";
 
 import { badFeatures } from "./check-live/geojson-problems.ts";
+import { iwxxmProblems } from "./check-live/iwxxm.ts";
 
 const TIMEOUT_MS = 30_000;
 const SHOWN = 10;
@@ -194,6 +195,7 @@ const problems = (
         ),
     ),
     problemsOf("station", parseStations, buildStations, stationsToGeoJson),
+    iwxxmProblems(),
   ])
 ).flat();
 

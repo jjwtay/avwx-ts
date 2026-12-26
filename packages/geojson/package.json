@@ -36,6 +36,11 @@
       "@avwx-ts/source": "./src/awc.ts",
       "types": "./dist/awc.d.ts",
       "import": "./dist/awc.js"
+    },
+    "./iwxxm": {
+      "@avwx-ts/source": "./src/iwxxm.ts",
+      "types": "./dist/iwxxm.d.ts",
+      "import": "./dist/iwxxm.js"
     }
   },
   "publishConfig": {
@@ -50,6 +55,7 @@
   "dependencies": {
     "@avwx-ts/awc": "0.0.0",
     "@avwx-ts/derive": "0.0.0",
+    "@avwx-ts/iwxxm": "0.0.0",
     "@types/geojson": "^7946.0.16"
   },
   "engines": {

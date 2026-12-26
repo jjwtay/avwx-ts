@@ -97,10 +97,19 @@ A check against the live cache files is a command of its own, `npm run check:liv
 
 ## IWXXM
 
-- It covers METAR, SPECI, TAF, SIGMET, AIRMET, and advisories for volcanic ash, tropical cyclones and space weather. AWC sends METAR, TAF and international SIGMET in it, all marked as not operational.
-- **Generated whole, with its GML and AIXM,** as `aixm-ts` does with GML, for the same reason: the elements of a schema that extends GML are not assignable to the types of `@gml-ts/gml32`. The size of the parser decides whether this can stay; it is not measured yet.
-- The generator gives 10 warnings, most of them for elements that share a name, which need `kindPrefixes`.
-- Its schemas state no license that was found, so they are downloaded and checked against a hash, not copied.
+- It covers METAR, SPECI, TAF, SIGMET, AIRMET, and advisories for volcanic ash, tropical cyclones and space weather. AWC sends METAR, TAF and SIGMET in it, all marked as not operational.
+- **Generated whole, with its GML and AIXM,** as `aixm-ts` does with GML, for the same reason: the elements of a schema that extends GML are not assignable to the types of `@gml-ts/gml32`. The parser is 10 MB of TypeScript, of which an application only gets what it uses: see the README of `iwxxm-parser`.
+  - WMO has a smaller GML of its own, `gmliwxxm.xsd`. It saves a third, but does not have the empty `validTime` that nearly every document has, and gives 32 warnings more.
+  - It takes over a minute to generate, nearly all of it for the parser.
+- **Why a value is missing is kept,** with the option `nilAttributes` of `@xmlez/xsd-codegen`: nothing of significance is not the same as unknown.
+- Its schemas state no license that was found, so they are downloaded and checked against a hash, not copied. The same goes for the 29 examples of WMO: all are read with nothing reported, but that is not a test in this repository.
+- **The IWXXM of AWC is poorer than its XML,** so the README says to use the XML for reports of AWC. Compared for 227 METARs and 773 periods of TAFs, on December 26, 2026:
+  - Not in IWXXM: a clear sky and `CAVOK` in a METAR; cumulonimbus, calm wind, vertical visibility, `PROB40` and the end of `BECMG` in a TAF.
+  - Not as the schemas have it: several reports or layers in one element, or a report in none; a SIGMET of the United States without what is required.
+  - Wrong: longitude before latitude in a METAR, a visibility in a TAF times a hundred, and `VRB` as 0 degrees.
+- **It is repaired only where nothing has to be guessed,** and so that a repair does no harm once AWC corrects its document, as far as that can be known. `check:live` compares both formats to find out.
+- **One correction of the schema:** `timeIndicator` of a SIGMET becomes optional.
+- **Not converted to GeoJSON yet:** the advisories, the significant weather forecast, and the trends of a METAR. The advisories come with the style `icao`, which has symbols for them.
 
 ## Order
 
@@ -109,8 +118,8 @@ A check against the live cache files is a command of its own, `npm run check:liv
 2. **GeoJSON, 0.2.0** (done, not released)**:** `geojson` for all six, and `derive` with flight category and ceiling.
    - Done when the flight category that is calculated is that of AWC for all current METARs, or each difference is explained.
 3. **Symbols, 0.3.0** (done, not released)**:** PIREPs, then station plots and wind barbs, then styles of areas, in the style `awc`.
-4. **IWXXM, 0.4.0:** types, parser and GeoJSON, once the size is measured.
-5. **The style `icao`,** after its conventions are checked against the documents of ICAO and WMO, with the products that only IWXXM has.
+4. **IWXXM, 0.4.0** (done, not released)**:** types, parser, and GeoJSON for METAR, SPECI, TAF, SIGMET and AIRMET.
+5. **The style `icao`,** after its conventions are checked against the documents of ICAO and WMO, with the products that only IWXXM has, and their GeoJSON.
 
 The documentation site comes with the first release.
 

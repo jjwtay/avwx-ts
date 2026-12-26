@@ -4,9 +4,9 @@
 
 This repository houses the `@avwx-ts` packages: typed libraries for aviation weather, in the XML of the Aviation Weather Center (AWC) and in IWXXM. [PLAN.md](PLAN.md) has the scope, the packages, the order and the open decisions. Read it first.
 
-- **`@avwx-ts/awc`** (`packages/awc`): types for the XML of AWC. Generated, types only. Nothing yet.
-
-A package that does nothing yet is `private`. The change that implements it removes that.
+- **`@avwx-ts/awc`** (`packages/awc`): types for the XML of AWC, with an entry point for each product. Generated, types only.
+- **`@avwx-ts/awc-parser`** (`packages/awc-parser`): parses and builds it, also with an entry point for each product. Generated core, hand-written API.
+- **`@avwx-ts/request`** (`packages/request`): the URLs of the API and the cache files of AWC. Hand-written, without dependencies.
 
 ## Tech Stack & Tooling
 
@@ -20,12 +20,12 @@ A package that does nothing yet is `private`. The change that implements it remo
 
 - **All Packages in `packages/*`:** Do not place source packages at the repository root. Each has `src/index.ts`, which only re-exports, `src/internal/` and `tests/`. A new one is added to `tsconfig.build.json` and to the README.
 - **Small Files:** Each file holds a single idea or feature, or a small group of related ones.
-- **Generated Code:** Everything under `packages/*/src/generated/` is generated from schemas and committed. Never edit it by hand.
+- **Generated Code:** `npm run generate` writes everything under `packages/*/src/generated/` from `schemas/`, and it is committed. Never edit it by hand: change `scripts/generate/` and regenerate. A new warning of a schema stops the generation.
 - **No Circular Dependencies:** Neither within a package nor between packages.
 
 ## Weather Conventions
 
-- **The Schemas of AWC Are Not Enough:** What AWC sends differs from them. Corrections are a list with a reason for each; the copies of the schemas stay as published.
+- **The Schemas of AWC Are Not Enough:** What AWC sends differs from them. Corrections are a list in `scripts/generate/` with a reason for each; the copies of the schemas stay as published. `npm run check:live` finds new differences in all current reports.
 - **The Document Is Faithful, and Reading Is Tolerant:** What cannot be read is left out and reported, never lost silently.
 - **Units Are in the Names** of all that is not a parsed document, such as `windSpeedKt`.
 - **No Fetching and No Map Libraries.** Nothing here depends on one, or converts to the styles of one.
@@ -45,6 +45,6 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 
 ## Definition of Done (Completion Gate)
 
-1. `npm run check` passes: `oxfmt --check`, `oxlint` without warnings, type-checking, tests and build.
+1. `npm run check` passes: `npm run generate:check`, `oxfmt --check`, `oxlint` without warnings, type-checking, tests and build. So does `npm run check:live`, for a change to how documents are read or written.
 2. The `README.md` files are updated to reflect any changes to packages, public APIs, behavior, or examples.
 3. A change that affects a published package has a changeset: run `npm run changeset`.

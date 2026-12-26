@@ -33,7 +33,11 @@ function importedPackages(dir: string): string[] {
 
 describe("the packages", () => {
   it("are found", () => {
-    expect(packages.map(({ manifest }) => manifest.name)).toEqual(["@avwx-ts/awc"]);
+    expect(packages.map(({ manifest }) => manifest.name)).toEqual([
+      "@avwx-ts/awc-parser",
+      "@avwx-ts/awc",
+      "@avwx-ts/request",
+    ]);
   });
 
   // The type declarations keep type-only imports, so those have to be installed too.

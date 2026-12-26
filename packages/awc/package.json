@@ -1,7 +1,6 @@
 {
   "name": "@avwx-ts/awc",
   "version": "0.0.0",
-  "private": true,
   "description": "TypeScript types for the XML of the Aviation Weather Center: METAR, TAF, PIREP, SIGMET, G-AIRMET and stations.",
   "keywords": [
     "aviation",
@@ -24,13 +23,36 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "@avwx-ts/source": "./src/index.ts",
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+    "./metar": {
+      "@avwx-ts/source": "./src/metar.ts",
+      "types": "./dist/metar.d.ts",
+      "import": "./dist/metar.js"
+    },
+    "./taf": {
+      "@avwx-ts/source": "./src/taf.ts",
+      "types": "./dist/taf.d.ts",
+      "import": "./dist/taf.js"
+    },
+    "./pirep": {
+      "@avwx-ts/source": "./src/pirep.ts",
+      "types": "./dist/pirep.d.ts",
+      "import": "./dist/pirep.js"
+    },
+    "./sigmet": {
+      "@avwx-ts/source": "./src/sigmet.ts",
+      "types": "./dist/sigmet.d.ts",
+      "import": "./dist/sigmet.js"
+    },
+    "./gairmet": {
+      "@avwx-ts/source": "./src/gairmet.ts",
+      "types": "./dist/gairmet.d.ts",
+      "import": "./dist/gairmet.js"
+    },
+    "./station": {
+      "@avwx-ts/source": "./src/station.ts",
+      "types": "./dist/station.d.ts",
+      "import": "./dist/station.js"
     }
   },
   "publishConfig": {
@@ -41,6 +63,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "prepack": "node ../../scripts/source-condition.ts strip",
     "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "dependencies": {
+    "@xmlez/adapter": ">=0.19.0 <1.0.0"
   },
   "engines": {
     "node": ">=20"

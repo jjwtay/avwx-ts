@@ -43,8 +43,9 @@ Measured on December 26, 2026, with parsers generated from the unmodified schema
 - **The order of elements is not a problem.** A validator rejects it in PIREPs and stations, but the generated parsers read any order.
 - **So the corrections are few.** They were tried on the same files: all 590 PIREPs and all 178 G-AIRMETs are read with nothing reported, and 9,965 of the 9,968 stations.
   - PIREP: `wx_string` becomes optional.
-  - Stations: `icao_id` becomes optional. The other three have no longitude or no latitude, so these become optional too.
+  - Stations: `icao_id` becomes optional, and so do `latitude`, `longitude` and `site`, which the other three do not all have.
   - G-AIRMET: six elements get the names they really have, `tag` is added, `altitude` can repeat and has `level_ft_msl`, and `fzl_altitude` has elements in place of attributes. `forecastHour` is really called `roughly_the_number_of_hours_between_the_issue_time_and_the_valid_time`.
+- **A station without a coordinate is most likely at zero.** Of 9,968 stations none has a coordinate or an elevation of 0, and the Greenwich Lightship has no longitude. METARs and TAFs do have zeros. The parser leaves the coordinate out, and `geojson` has to decide.
 - **Altitudes of G-AIRMETs are text,** since AWC writes `SFC`, `FZL` and leftovers such as `null00`, `SFC00`, `-1` and nothing at all. The parser keeps them, and `geojson` turns them into numbers, the surface, the freezing level or no value.
 - **G-AIRMETs cover the 48 contiguous states only.** The AIRMETs of Alaska are not in this XML, but AWC lists IWXXM for them.
 - **The older endpoints of SIGMET differ too.** `airsigmet` sends `movement_spd_kt` for `movement_speed_kt`, and `isigmet` sends `ISIGMET` for `SIGMET`. The endpoint `sigmet` is valid, and had as many reports as both together.
@@ -58,6 +59,7 @@ A check against the live cache files is a command of its own, `npm run check:liv
 ### Facts about the service
 
 - At most 400 reports for each request, and 100 requests each minute. AWC asks to use the cache files for more.
+- **The parameter `level` is left out of `request`.** It gave the same reports for 350 and for 35000.
 - **No cross-origin requests:** a web page cannot ask AWC itself and needs a server in between. The README of `request` has to say so.
 - The pages and data of the National Weather Service are in the public domain, unless noted otherwise. So real documents can be fixtures, with a note of their source, and must not be presented as official once modified.
 
@@ -92,7 +94,7 @@ A check against the live cache files is a command of its own, `npm run check:liv
 
 ## Order
 
-1. **AWC, 0.1.0:** `awc`, `awc-parser` and `request`, for METAR, TAF, SIGMET, G-AIRMET, PIREP and stations.
+1. **AWC, 0.1.0** (done, not released)**:** `awc`, `awc-parser` and `request`, for METAR, TAF, SIGMET, G-AIRMET, PIREP and stations.
    - Done when every report of the cache files is read with nothing reported, and written back to a document that reads the same.
 2. **GeoJSON, 0.2.0:** `geojson` for all six, and `derive` with flight category and ceiling.
    - Done when the flight category that is calculated is that of AWC for all current METARs, or each difference is explained.

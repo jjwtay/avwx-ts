@@ -2,7 +2,22 @@
 
 Typed libraries for aviation weather: METAR, TAF, PIREP, SIGMET and G-AIRMET, in the XML of the Aviation Weather Center and, later, in IWXXM.
 
-Nothing is implemented yet. The [plan](PLAN.md) has the scope, the packages and the order.
+| Package                                      | What it is                                               |
+| -------------------------------------------- | -------------------------------------------------------- |
+| [`@avwx-ts/awc-parser`](packages/awc-parser) | Parses and builds the XML of the Aviation Weather Center |
+| [`@avwx-ts/request`](packages/request)       | The URLs of its API and its cache files                  |
+| [`@avwx-ts/awc`](packages/awc)               | Types for its XML                                        |
+
+```ts
+import { parseMetars } from "@avwx-ts/awc-parser/metar";
+import { getMetarUrl } from "@avwx-ts/request";
+import { saxAdapter } from "@xmlez/adapter-sax";
+
+const response = await fetch(getMetarUrl({ ids: ["KJFK", "EGLL"] }));
+const { data } = parseMetars(await response.text(), saxAdapter);
+```
+
+GeoJSON, symbols and IWXXM are to come: the [plan](PLAN.md) has the scope and the order. Nothing here is official, and nothing replaces a weather briefing.
 
 ## Development
 
@@ -10,8 +25,11 @@ Needs Node.js 24.
 
 ```sh
 npm install
-npm run check  # formatting, lint, types, tests and build
+npm run check       # generated code, formatting, lint, types, tests and build
+npm run check:live  # reads all current reports of AWC
 ```
+
+`schemas/` holds unmodified copies of the schemas of AWC, which are in the public domain. `scripts/generate/` has the corrections.
 
 [AGENTS.md](AGENTS.md) has the conventions. Releases are versioned with [changesets](https://github.com/changesets/changesets).
 

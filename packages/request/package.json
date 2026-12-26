@@ -1,0 +1,47 @@
+{
+  "name": "@avwx-ts/request",
+  "version": "0.0.0",
+  "description": "Builds the URLs of the API and the cache files of the Aviation Weather Center.",
+  "keywords": [
+    "aviation",
+    "metar",
+    "pirep",
+    "sigmet",
+    "taf",
+    "typescript",
+    "weather"
+  ],
+  "bugs": "https://github.com/jjwtay/avwx-ts/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjwtay/avwx-ts.git",
+    "directory": "packages/request"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@avwx-ts/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node ../../scripts/source-condition.ts strip",
+    "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

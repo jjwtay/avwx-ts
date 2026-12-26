@@ -3,6 +3,12 @@
   "references": [
     {
       "path": "packages/awc/tsconfig.build.json"
+    },
+    {
+      "path": "packages/awc-parser/tsconfig.build.json"
+    },
+    {
+      "path": "packages/request/tsconfig.build.json"
     }
   ]
 }

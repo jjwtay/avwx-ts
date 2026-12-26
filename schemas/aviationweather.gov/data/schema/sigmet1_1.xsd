@@ -1,0 +1,257 @@
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<xsd:element name="response" >
+			<xsd:complexType >
+			<xsd:sequence >
+				<xsd:element ref="request_index" />
+				<xsd:element ref="data_source" />
+				<xsd:element ref="request"/>
+				<xsd:element ref="errors"/>
+				<xsd:element ref="warnings"/>
+				<xsd:element ref="time_taken_ms"/>
+				<xsd:element ref="data"/>
+			</xsd:sequence>
+			<xsd:attribute name="version" type="xsd:string" default="1.1"/>
+		</xsd:complexType>
+	</xsd:element>
+
+	<xsd:element name="request_index" type="xsd:int"/>
+	<xsd:element name="data_source" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">
+                        Specific source from dataserver request
+                        ex: isigmets
+                    </xsd:documentation>
+                </xsd:annotation>
+		<xsd:complexType>
+			<xsd:attribute name="name" type="xsd:string"/>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="request" >
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        Request type
+                        ex: retrieve
+                        </xsd:documentation>
+                </xsd:annotation>
+		<xsd:complexType>
+			<xsd:attribute name="type" type="xsd:string" />
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="errors">
+		<xsd:complexType>
+			<xsd:sequence minOccurs="0" maxOccurs="unbounded">
+				<xsd:element ref="error" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="warnings">
+		<xsd:complexType>
+			<xsd:sequence minOccurs="0" maxOccurs="unbounded">
+				<xsd:element ref="warning" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="data" >
+		<xsd:complexType>
+			<xsd:sequence minOccurs="0" maxOccurs="unbounded">
+				<xsd:element ref="SIGMET"/>
+			</xsd:sequence>
+			<xsd:attribute name="num_results" type="xsd:int"/>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="warning" type="xsd:string"/>
+	<xsd:element name="error" type="xsd:string"/>
+	<xsd:element name="time_taken_ms" type="xsd:int">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        Time to process database request in milliseconds
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="SIGMET">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        Individual SIGMET reports
+                        </xsd:documentation>
+                </xsd:annotation>
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="raw_text" minOccurs="0"/>
+				<xsd:element ref="fir" minOccurs="0"/>
+				<xsd:element ref="fir_name" minOccurs="0"/>
+				<xsd:element ref="series_id" minOccurs="0"/>
+				<xsd:element ref="valid_time_from" minOccurs="0"/>
+				<xsd:element ref="valid_time_to" minOccurs="0"/>
+				<xsd:element ref="altitude" minOccurs="0"/>
+				<xsd:element ref="movement_dir" minOccurs="0"/>
+				<xsd:element ref="movement_spd_kt" minOccurs="0"/>
+				<xsd:element ref="change" minOccurs="0"/>
+				<xsd:element ref="hazard" minOccurs="0"/>
+				<xsd:choice minOccurs="0">
+					<xsd:element ref="area"/>
+					<xsd:element ref="multiarea"/>
+					<xsd:element ref="line"/>
+				</xsd:choice>
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+	<xsd:element name="raw_text" type="xsd:string">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        Raw SIGMET text
+                        ex: WSZA21 FAOR 171812 FAJO SIGMET A01 VALID 171807/172200 FAOR- FAJO JOHANNESBURG OCEANIC FIR SEV TURB FCST WI S4156 W00443 - S4600 W00247 - S4621 W00633 - S4238 W00731 - S4156 W00443 FL270/300=
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="fir" type="xsd:string">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The ICAO identifier of the FIR
+                        ex: MHCC
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="fir_name" type="xsd:string">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The full name of the FIR
+                        ex: MHCC CENTRAL AMERICA
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="series_id" type="xsd:string">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The SIGMET series identifier
+                        ex: A01, 3, 32C
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="valid_time_from" type="xsd:string">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The time the advisory starts
+                        ex: 2024-12-17T18:07:00Z
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="valid_time_to" type="xsd:string">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The time the advisory ends
+                        ex: 2024-12-17T22:00:00Z
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="altitude" >
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The bottom and/or top levels the product is valid for in feet above mean sea level
+                        ex: base 27000 top 30000
+                        </xsd:documentation>
+                </xsd:annotation>
+		<xsd:complexType>
+			<xsd:attribute name="base_ft_msl" type="xsd:int" />
+			<xsd:attribute name="top_ft_msl" type="xsd:int" />
+		</xsd:complexType>
+	</xsd:element>
+
+	<xsd:element name="movement_dir" type="xsd:string">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The movement direction of the hazard area, as a compass point or degrees
+                        ex: W is to the west, NE is to northeast, 330
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="movement_spd_kt" type="xsd:integer">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The movement speed of the hazard area in knots
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="change" type="xsd:string">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The change over time: NC=no change, WKN=weakening, INTSF=intensifying
+                        </xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+
+	<xsd:element name="hazard" >
+		<xsd:complexType>
+			<xsd:attribute name="type" type="xsd:string">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">
+                                        The hazard: TS (thunderstorms), TSGR (strong thunderstorms with hail), TURB, ICE, MTW (mountain wave), DS (dust storm), SS (sand storm), 'RDOACT CLD', TC (tropical cyclone), VA (volcanic ash).
+                                        </xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:attribute>
+			<xsd:attribute name="qualifier" type="xsd:string">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">
+                                        The qualifier: severity as in SEV TURB, name of volcanoe, tropical cyclone
+                                        </xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:attribute>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="area" >
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        The area or line given in latitude, longitude points
+                        </xsd:documentation>
+                </xsd:annotation>
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="point" minOccurs="1" maxOccurs="unbounded" />
+			</xsd:sequence>
+			<xsd:attribute name="num_points" type="xsd:integer"/>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="multiarea" >
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        Multiple areas given in latitude, longitude points
+                        </xsd:documentation>
+                </xsd:annotation>
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="area" minOccurs="1" maxOccurs="unbounded" />
+			</xsd:sequence>
+			<xsd:attribute name="num" type="xsd:integer"/>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="line" >
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">
+                        A line given in latitude, longitude points
+                        </xsd:documentation>
+                </xsd:annotation>
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="point" minOccurs="1" maxOccurs="unbounded" />
+			</xsd:sequence>
+			<xsd:attribute name="num_points" type="xsd:integer"/>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="point">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element name="longitude" type="xsd:float" minOccurs="1"/>
+				<xsd:element name="latitude" type="xsd:float" minOccurs="1"/>
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+</xsd:schema>

@@ -1,0 +1,61 @@
+{
+  "name": "@avwx-ts/iwxxm-parser",
+  "version": "0.0.0",
+  "description": "Parse and build IWXXM, the XML for aviation weather of ICAO and WMO.",
+  "keywords": [
+    "aviation",
+    "icao",
+    "iwxxm",
+    "metar",
+    "parser",
+    "sigmet",
+    "taf",
+    "typescript",
+    "weather",
+    "wmo",
+    "xml"
+  ],
+  "bugs": "https://github.com/jjwtay/avwx-ts/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjwtay/avwx-ts.git",
+    "directory": "packages/iwxxm-parser"
+  },
+  "files": [
+    "dist",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@avwx-ts/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./elements": {
+      "@avwx-ts/source": "./src/elements.ts",
+      "types": "./dist/elements.d.ts",
+      "import": "./dist/elements.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node ../../scripts/source-condition.ts strip",
+    "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "dependencies": {
+    "@avwx-ts/iwxxm": "0.0.0",
+    "@xmlez/adapter": ">=0.19.0 <1.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

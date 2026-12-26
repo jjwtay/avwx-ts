@@ -18,6 +18,12 @@
     },
     {
       "path": "packages/symbols/tsconfig.build.json"
+    },
+    {
+      "path": "packages/iwxxm/tsconfig.build.json"
+    },
+    {
+      "path": "packages/iwxxm-parser/tsconfig.build.json"
     }
   ]
 }

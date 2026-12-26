@@ -3,7 +3,7 @@
  *
  * Run `npm run generate` after changing a schema or updating `@xmlez/*`. With `--check`
  * (`npm run generate:check`) nothing is written, and the exit code is 1 when a generated module
- * is out of date.
+ * is out of date. Names of targets, such as `iwxxm`, limit it to those.
  */
 import path from "node:path";
 import process from "node:process";
@@ -11,11 +11,14 @@ import { fileURLToPath } from "node:url";
 
 import { emit } from "./generate/output.ts";
 import { generateParserModule } from "./generate/parser-module.ts";
-import { TARGETS } from "./generate/targets.ts";
+import { selectTargets } from "./generate/targets.ts";
 import { generateTypesModule } from "./generate/types-module.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const check = process.argv.includes("--check");
+const [check, names] = [
+  process.argv.includes("--check"),
+  process.argv.slice(2).filter((argument) => !argument.startsWith("--")),
+];
 
 const stale: string[] = [];
 
@@ -28,7 +31,7 @@ async function update(file: string, code: string): Promise<boolean> {
   return current;
 }
 
-for (const target of TARGETS) {
+for (const target of selectTargets(names)) {
   const typesCurrent = await update(target.types, await generateTypesModule(target, root));
   // The parser is generated from the types on disk, which `--check` leaves out of date.
   if (typesCurrent || !check) {

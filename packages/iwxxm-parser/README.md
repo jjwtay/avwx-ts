@@ -1,0 +1,61 @@
+# @avwx-ts/iwxxm-parser
+
+Parses [IWXXM](https://github.com/wmo-im/iwxxm) 2025-2, the XML for aviation weather of ICAO and WMO, into typed objects, and writes them as XML.
+
+```sh
+npm install @avwx-ts/iwxxm-parser @xmlez/adapter-sax
+```
+
+```ts
+import { parseIwxxm } from "@avwx-ts/iwxxm-parser";
+import { saxAdapter } from "@xmlez/adapter-sax";
+
+const { reports } = parseIwxxm(xml, saxAdapter);
+for (const report of reports) {
+  if (report.kind === "TAF") {
+    report.baseForecast?.MeteorologicalAerodromeForecast?.prevailingVisibility;
+  }
+}
+```
+
+It reads a bulletin, or a report on its own. To put reports on a map, [`@avwx-ts/geojson`](../geojson) has them with simple properties. The adapters are those of [`@avwx-ts/awc-parser`](../awc-parser).
+
+## One kind of report, and writing
+
+`@avwx-ts/iwxxm-parser/elements` has a parse and a build function for each element, such as `parseMETAR` and `buildMeteorologicalBulletin`. In an application, `parseMETAR` alone is about 50 kB compressed, and `parseIwxxm`, which has all kinds, about 145 kB.
+
+```ts
+import { parseMETAR } from "@avwx-ts/iwxxm-parser/elements";
+
+const metar = parseMETAR(xml, saxAdapter);
+```
+
+These throw at the first error, unless the option `errors` says otherwise.
+
+## IWXXM of the Aviation Weather Center
+
+**For the reports of the Aviation Weather Center (AWC) of the United States, use [`@avwx-ts/awc-parser`](../awc-parser) and its own XML.** It marks its IWXXM as a test that is not for operational use, and that has less in it. On December 26, 2026, it did not say:
+
+- that the sky is clear in a METAR, or that it is `CAVOK`: this looks the same as a sky that is not known,
+- that clouds are cumulonimbus in a TAF, how far one can see up in a hidden sky, that the wind is calm, or when a gradual change is complete,
+- that a probability is 40: it says 30.
+
+It also differs from the schemas, and has some values that are wrong, such as a visibility in a TAF that is a hundred times too large, and a longitude in the place of the latitude in a METAR. `parseIwxxm` repairs what can be repaired without guessing. For the functions of `/elements`, `repairingAdapter(saxAdapter)` does the same; its documentation has the list.
+
+A report that was repaired is written as it is then. To read it again, use `repairs: false`, or it is changed a second time.
+
+## What cannot be read
+
+A value that does not fit the types is left out, and so is an element that they do not have. `onReport` is told of each:
+
+```ts
+parseIwxxm(xml, saxAdapter, {
+  onReport: ({ path, message }) => console.warn(path, message),
+});
+```
+
+With `errors: "throw"`, a value that does not fit throws an `XmlDataError` instead. A document of another version of IWXXM always throws.
+
+The raw text of a report is not there: IWXXM has no element for it, and AWC writes it in a comment.
+
+The schemas have terms of their own: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

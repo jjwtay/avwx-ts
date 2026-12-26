@@ -38,6 +38,8 @@ describe("the packages", () => {
       "@avwx-ts/awc",
       "@avwx-ts/derive",
       "@avwx-ts/geojson",
+      "@avwx-ts/iwxxm-parser",
+      "@avwx-ts/iwxxm",
       "@avwx-ts/request",
       "@avwx-ts/symbols",
     ]);

@@ -6,6 +6,8 @@
 
 /** One change to the text of a schema. */
 export interface Correction {
+  /** The URL of the schema to correct, for a target that is made of several. */
+  readonly location?: string;
   /** The text that is replaced. */
   readonly find: string;
   readonly replace: string;

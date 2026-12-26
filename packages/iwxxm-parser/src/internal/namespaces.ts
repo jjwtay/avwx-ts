@@ -1,0 +1,6 @@
+/** The namespaces of the elements that this package looks at itself. */
+export const AIXM = "http://www.aixm.aero/schema/5.1.1";
+export const COLLECT = "http://def.wmo.int/collect/2014";
+export const GML = "http://www.opengis.net/gml/3.2";
+export const IWXXM = "http://icao.int/iwxxm/2025-2";
+export const XSI = "http://www.w3.org/2001/XMLSchema-instance";

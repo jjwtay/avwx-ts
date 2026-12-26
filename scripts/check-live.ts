@@ -26,10 +26,15 @@ import {
   stationsToGeoJson,
   tafsToGeoJson,
 } from "@avwx-ts/geojson/awc";
-import type { MetarProperties, PirepProperties, ToGeoJsonOptions } from "@avwx-ts/geojson";
+import type {
+  MetarProperties,
+  PirepProperties,
+  SurfaceWeather,
+  ToGeoJsonOptions,
+} from "@avwx-ts/geojson";
 import { getCacheUrl, type Product } from "@avwx-ts/request";
 import type { XmlAdapter } from "@xmlez/adapter";
-import { type PirepWeather, pirepSymbol } from "@avwx-ts/symbols";
+import { type PirepWeather, pirepSymbol, stationSymbol } from "@avwx-ts/symbols";
 import { saxAdapter } from "@xmlez/adapter-sax";
 import type { FeatureCollection, Geometry } from "geojson";
 
@@ -118,6 +123,22 @@ function otherCategories(
     : [`${others.length} have another flight category, such as ${others[0]?.raw_text}`];
 }
 
+/** The codes for weather and clouds of METARs and TAFs that have no symbol. */
+function unknownWeather(_response: unknown, properties: readonly unknown[]): readonly string[] {
+  const unknown = (properties as readonly SurfaceWeather[])
+    .filter(({ clouds, weather }) => clouds !== undefined || weather !== undefined)
+    .map((one) => ({ ...one, label: stationSymbol(one).label }))
+    .filter(({ clouds, label }) =>
+      clouds === undefined
+        ? label.includes("nknown weather")
+        : /nknown weather|sky not known/i.test(label),
+    )
+    .map(({ label }) => label);
+  return unknown.length === 0
+    ? []
+    : [`${unknown.length} have weather or clouds without a symbol, such as ${unknown[0]}`];
+}
+
 /** The intensities of PIREPs that have no symbol of their own. */
 function unknownIntensities(_response: unknown, properties: readonly unknown[]): readonly string[] {
   const layers = (properties as readonly PirepProperties[]).flatMap(
@@ -137,8 +158,11 @@ function unknownIntensities(_response: unknown, properties: readonly unknown[]):
 
 const problems = (
   await Promise.all([
-    problemsOf("metar", parseMetars, buildMetars, metarsToGeoJson, otherCategories),
-    problemsOf("taf", parseTafs, buildTafs, tafsToGeoJson),
+    problemsOf("metar", parseMetars, buildMetars, metarsToGeoJson, (response, properties) => [
+      ...otherCategories(response, properties),
+      ...unknownWeather(response, properties),
+    ]),
+    problemsOf("taf", parseTafs, buildTafs, tafsToGeoJson, unknownWeather),
     problemsOf("pirep", parsePireps, buildPireps, pirepsToGeoJson, unknownIntensities),
     problemsOf("sigmet", parseSigmets, buildSigmets, sigmetsToGeoJson),
     problemsOf("gairmet", parseGairmets, buildGairmets, gairmetsToGeoJson),

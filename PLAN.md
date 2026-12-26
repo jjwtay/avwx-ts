@@ -87,6 +87,9 @@ A check against the live cache files is a command of its own, `npm run check:liv
 - **PIREPs first.** No library was found that draws them, while `metar-plot` draws stations.
 - **A PIREP shows all of its hazards** next to each other: turbulence, wind shear and icing, each with its strongest layer. AWC only draws the worst one. An intensity that is missing or not known is gray and dashed, and never drawn as none.
 - **The convention for PIREPs is that of the map of AWC:** the shapes, the order of the colors, `HVY` icing as severe, and all that can be extreme as extreme.
+- **A station plot has the layout of AWC,** and its three sets of units. Wind barbs are longer than there, so that the texts do not hide them.
+- **Weather is drawn by the symbols of WMO** for present weather, which are drawn here and not copied. It has room for two groups; 1 of 5,076 METARs had three.
+- **Calm is a ring and variable wind a dashed ring.** AWC has the same circle for both.
 - **Artwork:** WorldWeatherSymbols of the OGC has 541 symbols of WMO and ICAO under CC BY 4.0, which needs attribution. For icing and turbulence it has only moderate and severe, so the others are drawn here. The icons of AWC are not copied.
 
 ## IWXXM

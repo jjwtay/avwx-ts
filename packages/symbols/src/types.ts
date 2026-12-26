@@ -66,3 +66,117 @@ export interface PirepWeather {
   readonly turbulence?: readonly HazardLayer[];
   readonly icing?: readonly HazardLayer[];
 }
+
+/** The colors of a symbol of one color. */
+export interface SymbolColors {
+  readonly lines: string;
+  /** Of the edge around the lines, which sets them off from the map. */
+  readonly halo: string;
+}
+
+/** How the symbols of weather are drawn. */
+export interface WeatherSymbolOptions {
+  /**
+   * The height, and the width of each group, in pixels.
+   *
+   * @defaultValue 32
+   */
+  readonly size?: number;
+  /** The colors that are not the usual ones. */
+  readonly colors?: Partial<SymbolColors>;
+}
+
+/** Wind. The properties of METARs, TAFs and PIREPs of `@avwx-ts/geojson` are one. */
+export interface WindWeather {
+  /** Where it comes from, in degrees from true north. */
+  readonly windDirectionDeg?: number;
+  /** Whether it comes from changing directions. */
+  readonly windIsVariable?: boolean;
+  readonly windSpeedKt?: number;
+  readonly windGustKt?: number;
+}
+
+/** How a wind barb is drawn. */
+export interface WindSymbolOptions {
+  /**
+   * The height and the width in pixels. The barb is a bit less than a third of it long.
+   *
+   * @defaultValue 160
+   */
+  readonly size?: number;
+  /** The colors that are not the usual ones. */
+  readonly colors?: Partial<SymbolColors>;
+  /**
+   * Whether the place is south of the equator, where barbs are on the other side.
+   *
+   * @defaultValue false
+   */
+  readonly isSouthern?: boolean;
+}
+
+/**
+ * What a station plot shows. The `MetarProperties` and the `TafProperties` of `@avwx-ts/geojson` are
+ * one.
+ */
+export interface StationWeather extends WindWeather {
+  readonly stationId?: string;
+  readonly temperatureC?: number;
+  readonly dewpointC?: number;
+  readonly visibilitySm?: number;
+  /** Whether the visibility is more than `visibilitySm`. */
+  readonly visibilityIsMore?: boolean;
+  readonly altimeterInHg?: number;
+  /** The codes of the report, such as `-SN BR`. */
+  readonly weather?: string;
+  /** The layers of clouds. The one that covers most counts. */
+  readonly clouds?: readonly { readonly cover?: string }[];
+  readonly ceilingFtAgl?: number;
+  /** Given when the sky is hidden. */
+  readonly verticalVisibilityFt?: number;
+  /** Colors the circle. */
+  readonly flightCategory?: "VFR" | "MVFR" | "IFR" | "LIFR";
+}
+
+/**
+ * The units of a station plot, by the names of the Aviation Weather Center:
+ *
+ * | Units      | Temperature | Visibility | Altimeter      | Ceiling          |
+ * | ---------- | ----------- | ---------- | -------------- | ---------------- |
+ * | `us`       | Fahrenheit  | Miles      | Inches         | Hundreds of feet |
+ * | `aviation` | Celsius     | Miles      | Inches         | Hundreds of feet |
+ * | `metric`   | Celsius     | Kilometers | Hectopascals   | Meters           |
+ */
+export type StationUnits = "us" | "aviation" | "metric";
+
+/** The colors of a station plot. */
+export interface StationColors extends SymbolColors {
+  readonly text: string;
+  readonly VFR: string;
+  readonly MVFR: string;
+  readonly IFR: string;
+  readonly LIFR: string;
+}
+
+/** How a station plot is drawn. */
+export interface StationSymbolOptions {
+  /**
+   * The height and the width in pixels.
+   *
+   * @defaultValue 160, with text of 11 pixels
+   */
+  readonly size?: number;
+  /**
+   * The units of the texts.
+   *
+   * @defaultValue `us`
+   */
+  readonly units?: StationUnits;
+  /** The colors that are not the usual ones. */
+  readonly colors?: Partial<StationColors>;
+  /**
+   * Whether the station is south of the equator, where wind barbs are on the other side.
+   *
+   * @defaultValue false
+   */
+  readonly isSouthern?: boolean;
+}

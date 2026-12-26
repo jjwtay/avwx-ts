@@ -1,6 +1,6 @@
 # Plan
 
-Typed aviation weather for TypeScript. Started from the [roadmap of wms-ts](https://github.com/jjwtay/wms-ts/blob/main/ROADMAP.md) on December 26, 2026. **Not agreed yet:** the open decisions are at the end, and no library code is written before they are settled.
+Typed aviation weather for TypeScript. Started from the [roadmap of wms-ts](https://github.com/jjwtay/wms-ts/blob/main/ROADMAP.md) on December 26, 2026. The decisions are at the end.
 
 ## Scope
 
@@ -41,7 +41,12 @@ Measured on December 26, 2026, with parsers generated from the unmodified schema
 | G-AIRMET | `gairmet2_0`        | 178     | 0     | 25 ms  | The schema has `receiptTime`, the document `receipt_time`, and so on for most elements |
 
 - **The order of elements is not a problem.** A validator rejects it in PIREPs and stations, but the generated parsers read any order.
-- **So the corrections are few:** two elements become optional, and G-AIRMET gets the names it really has. One of these is `roughly_the_number_of_hours_between_the_issue_time_and_the_valid_time`, where the schema has `forecastHour`.
+- **So the corrections are few.** They were tried on the same files: all 590 PIREPs and all 178 G-AIRMETs are read with nothing reported, and 9,965 of the 9,968 stations.
+  - PIREP: `wx_string` becomes optional.
+  - Stations: `icao_id` becomes optional. The other three have no longitude or no latitude, so these become optional too.
+  - G-AIRMET: six elements get the names they really have, `tag` is added, `altitude` can repeat and has `level_ft_msl`, and `fzl_altitude` has elements in place of attributes. `forecastHour` is really called `roughly_the_number_of_hours_between_the_issue_time_and_the_valid_time`.
+- **Altitudes of G-AIRMETs are text,** since AWC writes `SFC`, `FZL` and leftovers such as `null00`, `SFC00`, `-1` and nothing at all. The parser keeps them, and `geojson` turns them into numbers, the surface, the freezing level or no value.
+- **G-AIRMETs cover the 48 contiguous states only.** The AIRMETs of Alaska are not in this XML, but AWC lists IWXXM for them.
 - **The older endpoints of SIGMET differ too.** `airsigmet` sends `movement_spd_kt` for `movement_speed_kt`, and `isigmet` sends `ISIGMET` for `SIGMET`. The endpoint `sigmet` is valid, and had as many reports as both together.
 
 ### Corrections
@@ -97,8 +102,10 @@ A check against the live cache files is a command of its own, `npm run check:liv
 
 The documentation site comes with the first release.
 
-## Open decisions
+## Decisions
 
-- [ ] **SIGMET:** only the endpoint `sigmet`, or `airsigmet` too? _Suggested: only `sigmet`._ It had as many reports as the other two together, but they were not compared one by one: `airsigmet` has a `severity`, and `sigmet` a `qualifier`.
-- [ ] **XML only?** AWC sends the same products as JSON, and some only so. _Suggested: yes, since a published schema is what makes the types reliable._
-- [ ] **Report the mismatches to AWC?** _Suggested: yes, after the first milestone, from you, with the list above._
+Made on December 26, 2026:
+
+- **SIGMET:** only the endpoint `sigmet`. It had as many reports as `airsigmet` and `isigmet` together, but they were not compared one by one.
+- **XML only,** not the JSON of AWC, since a published schema is what makes the types reliable.
+- **The mismatches are not reported to AWC.** They are corrected here.

@@ -1,0 +1,50 @@
+# AGENTS.md
+
+## Project Overview
+
+This repository houses the `@avwx-ts` packages: typed libraries for aviation weather, in the XML of the Aviation Weather Center (AWC) and in IWXXM. [PLAN.md](PLAN.md) has the scope, the packages, the order and the open decisions. Read it first.
+
+- **`@avwx-ts/awc`** (`packages/awc`): types for the XML of AWC. Generated, types only. Nothing yet.
+
+A package that does nothing yet is `private`. The change that implements it removes that.
+
+## Tech Stack & Tooling
+
+- **Language:** TypeScript (strict mode enabled)
+- **Linter:** `oxlint`
+- **Formatter:** `oxfmt`
+- **Test Runner:** Vitest, with type-level tests
+- **Bundler / Compiler:** `tsc` (per-package `tsconfig.build.json`)
+
+## Repository Structure
+
+- **All Packages in `packages/*`:** Do not place source packages at the repository root. Each has `src/index.ts`, which only re-exports, `src/internal/` and `tests/`. A new one is added to `tsconfig.build.json` and to the README.
+- **Small Files:** Each file holds a single idea or feature, or a small group of related ones.
+- **Generated Code:** Everything under `packages/*/src/generated/` is generated from schemas and committed. Never edit it by hand.
+- **No Circular Dependencies:** Neither within a package nor between packages.
+
+## Weather Conventions
+
+- **The Schemas of AWC Are Not Enough:** What AWC sends differs from them. Corrections are a list with a reason for each; the copies of the schemas stay as published.
+- **The Document Is Faithful, and Reading Is Tolerant:** What cannot be read is left out and reported, never lost silently.
+- **Units Are in the Names** of all that is not a parsed document, such as `windSpeedKt`.
+- **No Fetching and No Map Libraries.** Nothing here depends on one, or converts to the styles of one.
+- **Fixtures:** Documents of AWC are in the public domain and can be committed, with their source. Those of others only when their license allows it.
+
+## Strict Test-Driven Development (TDD) Workflow
+
+Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** cycle: a failing test first, that fails for the right reason, then the least code that makes it pass, then cleaning up. Test behavior through the public API whenever possible. Include type-level assertions (`expectTypeOf`) for generic or complex public types.
+
+## Coding Conventions
+
+- **Strict TypeScript:** Never use `any`, `@ts-ignore`, or `@ts-expect-error` without an explicit, documented justification. Prefer `unknown` and type guards over `as`.
+- **Explicit Exports:** Explicitly type all exported functions, classes, and constants, with a TSDoc comment on each public one.
+- **Immutability:** Prefer `readonly` properties, `as const`, and pure functions where practical.
+- **Dependency Hygiene:** Shared tooling is in the root `package.json`. Do not add runtime dependencies unless explicitly requested.
+- **No Inline Suppressions:** Do not disable rules of `oxlint` in comments. Fix the code instead.
+
+## Definition of Done (Completion Gate)
+
+1. `npm run check` passes: `oxfmt --check`, `oxlint` without warnings, type-checking, tests and build.
+2. The `README.md` files are updated to reflect any changes to packages, public APIs, behavior, or examples.
+3. A change that affects a published package has a changeset: run `npm run changeset`.

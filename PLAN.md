@@ -1,0 +1,104 @@
+# Plan
+
+Typed aviation weather for TypeScript. Started from the [roadmap of wms-ts](https://github.com/jjwtay/wms-ts/blob/main/ROADMAP.md) on December 26, 2026. **Not agreed yet:** the open decisions are at the end, and no library code is written before they are settled.
+
+## Scope
+
+Supporting libraries for an application that comes later. They parse and build documents, convert them to GeoJSON, and make symbols.
+
+- **Two formats:** the XML of the Aviation Weather Center (AWC) of the United States first, and IWXXM, the international format of ICAO and WMO, after it.
+- **No map libraries,** and no conversion to the styles of one.
+- **No fetching.** `request` returns URLs.
+- **No raw text.** `metar-taf-parser` and `@squawk/weather` already read METAR and TAF as they are sent. The raw text of a report is kept as text.
+- **Only what has a schema.** AWC has center weather advisories, the convective forecast and winds aloft in other formats, not in XML.
+
+## Packages
+
+| Package                 | What it is                                                              | Source         |
+| ----------------------- | ----------------------------------------------------------------------- | -------------- |
+| `@avwx-ts/awc`          | Types for the XML of AWC                                                | Generated      |
+| `@avwx-ts/awc-parser`   | Parses and builds it                                                    | Generated core |
+| `@avwx-ts/request`      | URLs for the API and the cache files of AWC                             | Hand-written   |
+| `@avwx-ts/geojson`      | Reports as features, the same for both formats                          | Hand-written   |
+| `@avwx-ts/derive`       | Flight category and ceiling, and later humidity, wind across a runway   | Hand-written   |
+| `@avwx-ts/symbols`      | Station plots, PIREP symbols and wind barbs as SVG, and styles of areas | Hand-written   |
+| `@avwx-ts/iwxxm`        | Types for IWXXM 2025-2                                                  | Generated      |
+| `@avwx-ts/iwxxm-parser` | Parses and builds it                                                    | Generated core |
+
+The two formats have a parser each, unlike in `wms-ts`: the types of AWC are 1,600 lines, and those of IWXXM 50,000.
+
+## What AWC sends, and what its schemas say
+
+Measured on December 26, 2026, with parsers generated from the unmodified schemas, on the cache files of AWC, which have all current reports.
+
+| Product  | Schema              | Reports | Read  | Time   | Problem                                                                                |
+| -------- | ------------------- | ------- | ----- | ------ | -------------------------------------------------------------------------------------- |
+| METAR    | `metar2_0`          | 5,076   | 5,076 | 212 ms |                                                                                        |
+| TAF      | `taf2_0`            | 2,812   | 2,812 | 225 ms |                                                                                        |
+| SIGMET   | `sigmet1_1`         | 126     | 126   | 32 ms  |                                                                                        |
+| Stations | `station2_0`        | 9,968   | 8,923 | 198 ms | `icao_id` is required, and missing for stations without one                            |
+| PIREP    | `aircraftreport2_0` | 590     | 3     | 33 ms  | `wx_string` is required, and nearly always missing                                     |
+| G-AIRMET | `gairmet2_0`        | 178     | 0     | 25 ms  | The schema has `receiptTime`, the document `receipt_time`, and so on for most elements |
+
+- **The order of elements is not a problem.** A validator rejects it in PIREPs and stations, but the generated parsers read any order.
+- **So the corrections are few:** two elements become optional, and G-AIRMET gets the names it really has. One of these is `roughly_the_number_of_hours_between_the_issue_time_and_the_valid_time`, where the schema has `forecastHour`.
+- **The older endpoints of SIGMET differ too.** `airsigmet` sends `movement_spd_kt` for `movement_speed_kt`, and `isigmet` sends `ISIGMET` for `SIGMET`. The endpoint `sigmet` is valid, and had as many reports as both together.
+
+### Corrections
+
+The copies in `schemas/` stay as published. The corrections are a list in `scripts/generate/`, each with a reason, applied before the types are generated. When AWC changes a schema so that a correction no longer fits, the generation stops.
+
+A check against the live cache files is a command of its own, `npm run check:live`, and a scheduled workflow. It is not a part of `npm run check`, so that AWC being down never blocks a change.
+
+### Facts about the service
+
+- At most 400 reports for each request, and 100 requests each minute. AWC asks to use the cache files for more.
+- **No cross-origin requests:** a web page cannot ask AWC itself and needs a server in between. The README of `request` has to say so.
+- The pages and data of the National Weather Service are in the public domain, unless noted otherwise. So real documents can be fixtures, with a note of their source, and must not be presented as official once modified.
+
+## AWC types and parser
+
+- **An entry point for each product,** such as `@avwx-ts/awc-parser/metar`. Every schema has its own `response` and `data`, so they cannot share a module, and an application loads only what it uses.
+- **What cannot be read is left out and reported** to `onReport`, as in `wms-ts`. One bad report does not lose the others.
+- **Errors in the document** are kept: `<errors>` and `<warnings>` are part of the response.
+
+## GeoJSON
+
+- **One set of properties for both formats,** with the unit in the name, such as `windSpeedKt`. IWXXM is converted to it.
+- **Every feature has the raw text,** where the report has one, and the times from which and until which it is valid.
+- **A TAF is a feature for each forecast period.** Temporary and probable changes are marked as such, not merged.
+- **Areas follow RFC 7946:** closed, counterclockwise, and split where they cross the antimeridian, which SIGMETs of the Pacific do.
+- A freezing level is a line, not an area.
+
+## Symbols
+
+- **Input is a small plain object,** with functions that make it from the documents of each format. Weather from elsewhere can be drawn too.
+- **Output is SVG as text,** the pixel that lies on the place, and a key that is the same for the same image, for a cache. For areas it is plain data: colors, widths, dashes and a label.
+- **A style, `awc` or `icao`,** which does not depend on the format. `awc` comes first. Single settings, such as degrees Celsius, can be changed.
+- **PIREPs first.** No library was found that draws them, while `metar-plot` draws stations.
+- **Artwork:** WorldWeatherSymbols of the OGC has 541 symbols of WMO and ICAO under CC BY 4.0, which needs attribution. For icing and turbulence it has only moderate and severe, so the others are drawn here. The icons of AWC are not copied.
+
+## IWXXM
+
+- It covers METAR, SPECI, TAF, SIGMET, AIRMET, and advisories for volcanic ash, tropical cyclones and space weather. AWC sends METAR, TAF and international SIGMET in it, all marked as not operational.
+- **Generated whole, with its GML and AIXM,** as `aixm-ts` does with GML, for the same reason: the elements of a schema that extends GML are not assignable to the types of `@gml-ts/gml32`. The size of the parser decides whether this can stay; it is not measured yet.
+- The generator gives 10 warnings, most of them for elements that share a name, which need `kindPrefixes`.
+- Its schemas state no license that was found, so they are downloaded and checked against a hash, not copied.
+
+## Order
+
+1. **AWC, 0.1.0:** `awc`, `awc-parser` and `request`, for METAR, TAF, SIGMET, G-AIRMET, PIREP and stations.
+   - Done when every report of the cache files is read with nothing reported, and written back to a document that reads the same.
+2. **GeoJSON, 0.2.0:** `geojson` for all six, and `derive` with flight category and ceiling.
+   - Done when the flight category that is calculated is that of AWC for all current METARs, or each difference is explained.
+3. **Symbols, 0.3.0:** PIREPs, then station plots and wind barbs, then styles of areas, in the style `awc`.
+4. **IWXXM, 0.4.0:** types, parser and GeoJSON, once the size is measured.
+5. **The style `icao`,** after its conventions are checked against the documents of ICAO and WMO, with the products that only IWXXM has.
+
+The documentation site comes with the first release.
+
+## Open decisions
+
+- [ ] **SIGMET:** only the endpoint `sigmet`, or `airsigmet` too? _Suggested: only `sigmet`._ It had as many reports as the other two together, but they were not compared one by one: `airsigmet` has a `severity`, and `sigmet` a `qualifier`.
+- [ ] **XML only?** AWC sends the same products as JSON, and some only so. _Suggested: yes, since a published schema is what makes the types reliable._
+- [ ] **Report the mismatches to AWC?** _Suggested: yes, after the first milestone, from you, with the list above._

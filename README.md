@@ -8,6 +8,7 @@ Typed libraries for aviation weather: METAR, TAF, PIREP, SIGMET and G-AIRMET, in
 | [`@avwx-ts/geojson`](packages/geojson)       | Converts the reports to GeoJSON, with typed properties   |
 | [`@avwx-ts/derive`](packages/derive)         | Calculates the ceiling and the flight category           |
 | [`@avwx-ts/request`](packages/request)       | The URLs of its API and its cache files                  |
+| [`@avwx-ts/symbols`](packages/symbols)       | Draws the symbols of PIREPs as SVG                       |
 | [`@avwx-ts/awc`](packages/awc)               | Types for its XML                                        |
 
 ```ts
@@ -21,7 +22,7 @@ const { features } = metarsToGeoJson(parseMetars(await response.text(), saxAdapt
 features.map(({ properties }) => `${properties.stationId}: ${properties.flightCategory}`);
 ```
 
-Symbols and IWXXM are to come: the [plan](PLAN.md) has the scope and the order. Nothing here is official, and nothing replaces a weather briefing.
+More symbols and IWXXM are to come: the [plan](PLAN.md) has the scope and the order. Nothing here is official, and nothing replaces a weather briefing.
 
 ## Development
 

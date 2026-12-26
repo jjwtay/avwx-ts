@@ -26,9 +26,10 @@ import {
   stationsToGeoJson,
   tafsToGeoJson,
 } from "@avwx-ts/geojson/awc";
-import type { MetarProperties, ToGeoJsonOptions } from "@avwx-ts/geojson";
+import type { MetarProperties, PirepProperties, ToGeoJsonOptions } from "@avwx-ts/geojson";
 import { getCacheUrl, type Product } from "@avwx-ts/request";
 import type { XmlAdapter } from "@xmlez/adapter";
+import { type PirepWeather, pirepSymbol } from "@avwx-ts/symbols";
 import { saxAdapter } from "@xmlez/adapter-sax";
 import type { FeatureCollection, Geometry } from "geojson";
 
@@ -117,11 +118,28 @@ function otherCategories(
     : [`${others.length} have another flight category, such as ${others[0]?.raw_text}`];
 }
 
+/** The intensities of PIREPs that have no symbol of their own. */
+function unknownIntensities(_response: unknown, properties: readonly unknown[]): readonly string[] {
+  const layers = (properties as readonly PirepProperties[]).flatMap(
+    ({ turbulence = [], icing = [] }): readonly PirepWeather[] => [
+      ...turbulence.map((layer) => ({ turbulence: [layer] })),
+      ...icing.map((layer) => ({ icing: [layer] })),
+    ],
+  );
+  const codes = layers
+    .filter((layer) => pirepSymbol(layer).label.includes("unknown intensity"))
+    .map(({ turbulence, icing }) => (turbulence ?? icing)?.[0]?.intensity)
+    .filter((code) => code !== undefined);
+  return codes.length === 0
+    ? []
+    : [`intensities have no symbol: ${[...new Set(codes)].join(", ")}`];
+}
+
 const problems = (
   await Promise.all([
     problemsOf("metar", parseMetars, buildMetars, metarsToGeoJson, otherCategories),
     problemsOf("taf", parseTafs, buildTafs, tafsToGeoJson),
-    problemsOf("pirep", parsePireps, buildPireps, pirepsToGeoJson),
+    problemsOf("pirep", parsePireps, buildPireps, pirepsToGeoJson, unknownIntensities),
     problemsOf("sigmet", parseSigmets, buildSigmets, sigmetsToGeoJson),
     problemsOf("gairmet", parseGairmets, buildGairmets, gairmetsToGeoJson),
     problemsOf("station", parseStations, buildStations, stationsToGeoJson),

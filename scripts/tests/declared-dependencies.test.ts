@@ -39,6 +39,7 @@ describe("the packages", () => {
       "@avwx-ts/derive",
       "@avwx-ts/geojson",
       "@avwx-ts/request",
+      "@avwx-ts/symbols",
     ]);
   });
 

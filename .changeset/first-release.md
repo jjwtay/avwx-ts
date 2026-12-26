@@ -4,6 +4,7 @@
 "@avwx-ts/request": minor
 "@avwx-ts/derive": minor
 "@avwx-ts/geojson": minor
+"@avwx-ts/symbols": minor
 ---
 
 Types, a parser and a builder for the METARs, TAFs, PIREPs, SIGMETs, G-AIRMETs and stations of the Aviation Weather Center, the URLs of its API and cache files, their conversion to GeoJSON, and the ceiling and the flight category.

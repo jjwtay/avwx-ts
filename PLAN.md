@@ -85,6 +85,8 @@ A check against the live cache files is a command of its own, `npm run check:liv
 - **Output is SVG as text,** the pixel that lies on the place, and a key that is the same for the same image, for a cache. For areas it is plain data: colors, widths, dashes and a label.
 - **A style, `awc` or `icao`,** which does not depend on the format. `awc` comes first. Single settings, such as degrees Celsius, can be changed.
 - **PIREPs first.** No library was found that draws them, while `metar-plot` draws stations.
+- **A PIREP shows all of its hazards** next to each other: turbulence, wind shear and icing, each with its strongest layer. AWC only draws the worst one. An intensity that is missing or not known is gray and dashed, and never drawn as none.
+- **The convention for PIREPs is that of the map of AWC:** the shapes, the order of the colors, `HVY` icing as severe, and all that can be extreme as extreme.
 - **Artwork:** WorldWeatherSymbols of the OGC has 541 symbols of WMO and ICAO under CC BY 4.0, which needs attribution. For icing and turbulence it has only moderate and severe, so the others are drawn here. The icons of AWC are not copied.
 
 ## IWXXM

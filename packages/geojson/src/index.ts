@@ -5,6 +5,7 @@
  * `@avwx-ts/geojson/iwxxm`.
  */
 export type {
+  Advisory,
   AirmetProperties,
   Altitude,
   Clouds,
@@ -18,11 +19,15 @@ export type {
   ReportedLayer,
   ReportedTurbulence,
   SigmetProperties,
+  SignificantWeatherProperties,
+  SpaceWeatherAdvisoryProperties,
   StationProperties,
   SurfaceWeather,
   TafProperties,
   ToGeoJsonOptions,
   ToGeoJsonReport,
+  TropicalCycloneAdvisoryProperties,
+  VolcanicAshAdvisoryProperties,
   Wind,
   WindShear,
 } from "./types.js";

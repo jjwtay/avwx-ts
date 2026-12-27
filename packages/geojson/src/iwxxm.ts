@@ -4,4 +4,8 @@
 export { airmetsToGeoJson } from "./internal/iwxxm/airmets.js";
 export { metarsToGeoJson } from "./internal/iwxxm/metars.js";
 export { sigmetsToGeoJson } from "./internal/iwxxm/sigmets.js";
+export { significantWeatherToGeoJson } from "./internal/iwxxm/significant-weather.js";
+export { spaceWeatherAdvisoriesToGeoJson } from "./internal/iwxxm/space-weather-advisories.js";
 export { tafsToGeoJson } from "./internal/iwxxm/tafs.js";
+export { tropicalCycloneAdvisoriesToGeoJson } from "./internal/iwxxm/tropical-cyclone-advisories.js";
+export { volcanicAshAdvisoriesToGeoJson } from "./internal/iwxxm/volcanic-ash-advisories.js";

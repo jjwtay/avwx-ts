@@ -7,16 +7,10 @@ import {
   tafsToGeoJson,
 } from "@avwx-ts/geojson/iwxxm";
 import type { ToGeoJsonReport } from "@avwx-ts/geojson";
-import { parseIwxxm } from "@avwx-ts/iwxxm-parser";
-import { saxAdapter } from "@xmlez/adapter-sax";
 import type { Position } from "geojson";
 import { describe, expect, it } from "vitest";
 
-const NAMESPACES =
-  'xmlns="http://icao.int/iwxxm/2025-2" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:aixm="http://www.aixm.aero/schema/5.1.1" xmlns:metce="http://def.wmo.int/metce/2013" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"';
-const NIL = "http://codes.wmo.int/common/nil";
-
-const parse = (xml: string) => parseIwxxm(xml, saxAdapter, { errors: "throw" });
+import { area, instant, NIL, parse, point, report, ring, UNIT } from "./iwxxm-xml.js";
 
 /** An answer of AWC, of the tests of the parser, with `from` replaced. */
 const answer = (name: string, from = "", to = "") =>
@@ -25,11 +19,6 @@ const answer = (name: string, from = "", to = "") =>
       new URL(`../../iwxxm-parser/tests/fixtures/${name}.xml`, import.meta.url),
       "utf8",
     ).replaceAll(from, from === "" ? "" : to),
-  );
-
-const report = (kind: string, content: string) =>
-  parse(
-    `<${kind} ${NAMESPACES} gml:id="r" reportStatus="NORMAL" permissibleUsage="NON-OPERATIONAL"${kind === "METAR" ? ' automatedStation="true"' : ""}><issueTime><gml:TimeInstant gml:id="i"><gml:timePosition>2026-01-01T00:00:00Z</gml:timePosition></gml:TimeInstant></issueTime>${content}</${kind}>`,
   );
 
 const AERODROME = `<aerodrome><aixm:AirportHeliport gml:id="a"><aixm:timeSlice><aixm:AirportHeliportTimeSlice gml:id="s"><gml:validTime/><aixm:interpretation>SNAPSHOT</aixm:interpretation><aixm:designator>XXXX</aixm:designator><aixm:ARP><aixm:ElevatedPoint gml:id="p" srsDimension="2" srsName="http://www.opengis.net/def/crs/EPSG/0/4326"><gml:pos>10 20</gml:pos><aixm:elevation uom="FT">1000</aixm:elevation></aixm:ElevatedPoint></aixm:ARP></aixm:AirportHeliportTimeSlice></aixm:timeSlice></aixm:AirportHeliport></aerodrome>`;
@@ -146,6 +135,20 @@ describe("metarsToGeoJson", () => {
     });
   });
 
+  it("follows a link to the time of issue", () => {
+    const times = metarsToGeoJson(answer("metars")).features.map(
+      ({ properties }) => properties.observedAt,
+    );
+    expect(times.length).toBeGreaterThan(0);
+    expect(times.every((time) => time !== undefined)).toBe(true);
+    const linked = metar(wind("10", "[kn_i]")).reports.map((one) =>
+      one.kind === "METAR" ? { ...one, observationTime: { href: "#i" } } : one,
+    );
+    expect(metarsToGeoJson({ reports: linked }).features[0]?.properties.observedAt).toBe(
+      "2026-01-01T00:00:00Z",
+    );
+  });
+
   it("only has METARs", () => {
     expect(metarsToGeoJson(answer("tafs")).features).toEqual([]);
   });
@@ -228,22 +231,10 @@ describe("tafsToGeoJson", () => {
   });
 });
 
-const ring = (positions: string) =>
-  `<gml:LinearRing><gml:posList>${positions}</gml:posList></gml:LinearRing>`;
-
-const area = (exterior: string, limits = "") =>
-  `<geometry><aixm:AirspaceVolume gml:id="v">${limits}<aixm:horizontalProjection><aixm:Surface gml:id="u" srsDimension="2" srsName="http://www.opengis.net/def/crs/EPSG/0/4326"><gml:patches><gml:PolygonPatch><gml:exterior>${exterior}</gml:exterior></gml:PolygonPatch></gml:patches></aixm:Surface></aixm:horizontalProjection></aixm:AirspaceVolume></geometry>`;
-
-const UNIT = (designator: string) =>
-  `<issuingAirTrafficServicesUnit><aixm:Unit gml:id="n"><aixm:timeSlice><aixm:UnitTimeSlice gml:id="ns"><gml:validTime/><aixm:interpretation>SNAPSHOT</aixm:interpretation><aixm:designator>${designator}</aixm:designator></aixm:UnitTimeSlice></aixm:timeSlice></aixm:Unit></issuingAirTrafficServicesUnit>`;
-
 const phenomenon = (list: string, code: string) =>
   `<phenomenon xlink:href="http://codes.wmo.int/49-2/${list}/${code}"/>`;
 
 const HEAD = `${UNIT("XXFI")}<sequenceNumber>3</sequenceNumber>${period("01T00", "01T06", "validPeriod")}`;
-
-const instant = (hour: string) =>
-  `<phenomenonTime><gml:TimeInstant gml:id="h${hour}"><gml:timePosition>2026-01-01T${hour}:00:00Z</gml:timePosition></gml:TimeInstant></phenomenonTime>`;
 
 /** A SIGMET with one observed condition, and a position that is expected at 06:00. */
 const sigmet = (code: string, condition: string, expected = "", kind = "SIGMET", end = "") =>
@@ -251,9 +242,6 @@ const sigmet = (code: string, condition: string, expected = "", kind = "SIGMET",
     kind,
     `${HEAD}${phenomenon("SigWxPhenomena", code)}<analysisCollection><analysisAndForecastPositionAnalysis gml:id="c"><analysis><SIGMETEvolvingConditionCollection gml:id="d" timeIndicator="OBSERVATION">${instant("00")}<member><SIGMETEvolvingCondition gml:id="e" intensityChange="WEAKEN">${condition}</SIGMETEvolvingCondition></member></SIGMETEvolvingConditionCollection></analysis>${expected && `<forecastPositionAnalysis><SIGMETPositionCollection gml:id="g">${instant("06")}<member><SIGMETPosition gml:id="j">${expected}</SIGMETPosition></member></SIGMETPositionCollection></forecastPositionAnalysis>`}</analysisAndForecastPositionAnalysis></analysisCollection>${end}`,
   );
-
-const point = (name: string, position: string) =>
-  `<${name}><gml:Point gml:id="q" srsName="http://www.opengis.net/def/crs/EPSG/0/4326"><gml:pos>${position}</gml:pos></gml:Point></${name}>`;
 
 describe("sigmetsToGeoJson", () => {
   it("converts a SIGMET of the United States", () => {

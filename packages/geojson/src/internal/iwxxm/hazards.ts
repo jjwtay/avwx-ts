@@ -30,7 +30,8 @@ const HAZARDS: Readonly<Record<string, Pick<HazardArea, "hazard" | "qualifier">>
   SFC_WIND: { hazard: "SFC_WND" },
 };
 
-const CHANGES: Readonly<Record<string, string>> = {
+/** How something changes, by its code. */
+export const CHANGES: Readonly<Record<string, string>> = {
   NO_CHANGE: "NC",
   INTENSIFY: "INTSF",
   WEAKEN: "WKN",
@@ -53,7 +54,7 @@ function hazardOf(code: string | undefined): Pick<HazardArea, "hazard" | "qualif
 }
 
 /** A direction as a point of the compass, or in degrees when it is between them. AWC leaves out the half degrees. */
-function directionOf(degrees: number | undefined): string | undefined {
+export function directionOf(degrees: number | undefined): string | undefined {
   if (degrees === undefined) {
     return undefined;
   }

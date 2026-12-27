@@ -33,6 +33,7 @@ const KNOTS: Readonly<Record<string, number>> = {
 };
 
 const INCHES_OF_MERCURY: Readonly<Record<string, number>> = { hPa: 0.029_529_983 };
+const HECTOPASCALS: Readonly<Record<string, number>> = { hPa: 1 };
 const DEGREES: Readonly<Record<string, number>> = { deg: 1 };
 const CELSIUS: Readonly<Record<string, number>> = { Cel: 1 };
 
@@ -71,5 +72,6 @@ export const feetOf = roundedTo(METERS, 0, FEET_IN_METER);
 export const statuteMilesOf = roundedTo(METERS, 2, 1 / 1609.344);
 export const knotsOf = roundedTo(KNOTS, 0);
 export const inchesOfMercuryOf = roundedTo(INCHES_OF_MERCURY, 2);
+export const hectopascalsOf = roundedTo(HECTOPASCALS, 0);
 export const degreesOf = roundedTo(DEGREES, 0);
 export const celsiusOf = roundedTo(CELSIUS, 1);

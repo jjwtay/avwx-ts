@@ -8,6 +8,7 @@ import { aerodromeOf } from "./aerodrome.js";
 import { given } from "./given.js";
 import { celsiusOf, inchesOfMercuryOf } from "./quantities.js";
 import { surfaceWeather } from "./surface-weather.js";
+import { reportsOf } from "./links.js";
 
 function conditionsOf(metar: METAR | SPECI, report: Report) {
   const observation = given(metar.observation)?.MeteorologicalAerodromeObservation;
@@ -55,7 +56,7 @@ export function metarsToGeoJson(
   document: IwxxmDocument,
   options: ToGeoJsonOptions = {},
 ): FeatureCollection<Point, MetarProperties> {
-  return collectionOf(document.reports, "reports", options, (metar, report) => {
+  return collectionOf(reportsOf(document), "reports", options, (metar, report) => {
     if (metar.kind !== "METAR" && metar.kind !== "SPECI") {
       return [];
     }

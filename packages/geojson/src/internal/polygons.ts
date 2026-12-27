@@ -44,9 +44,43 @@ function closed(ring: readonly Position[]): Position[] | undefined {
   return [first, ...(area > 0 ? others : others.toReversed()), first];
 }
 
+/** The longitudes between the edges of the earth, less than half a turn apart. */
+const BETWEEN = [90, 0, -90];
+
+/**
+ * `ring` with positions between the edges of the earth when it is a band around it, with corners at 180
+ * and -180 only, as space weather has it. Otherwise those are the same place.
+ */
+function spread(ring: readonly Position[]): readonly Position[] {
+  if (!ring.every(([x = 0]) => Math.abs(x) === TURN / 2)) {
+    return ring;
+  }
+  return ring.flatMap(([x = 0, y = 0], index) => {
+    const [nextX = 0] = ring[(index + 1) % ring.length] ?? [];
+    const longitudes = x === nextX ? [] : BETWEEN.map((longitude) => longitude * Math.sign(x));
+    return [[x, y], ...longitudes.map((longitude) => [longitude, y])];
+  });
+}
+
+/**
+ * `ring` with the pole that it goes around, if it does: it then ends a turn away from where it started.
+ * `ring` is open and unwrapped.
+ */
+function withPole(ring: readonly Position[]): readonly Position[] {
+  const [firstX = 0, firstY = 0] = ring[0] ?? [];
+  const [lastX = 0] = ring.at(-1) ?? [];
+  const turns = Math.round((firstX - lastX) / TURN);
+  if (turns === 0) {
+    return ring;
+  }
+  const pole = ring.reduce((sum, [, y = 0]) => sum + y, 0) < 0 ? -90 : 90;
+  const end = firstX - turns * TURN;
+  return [...ring, [end, firstY], [end, pole], [firstX, pole]];
+}
+
 /** The rings of one area: more than one when it crosses the antimeridian, none when it has no area. */
 function parts(positions: readonly Position[]): readonly Position[][] {
-  const ring = open(unwrapped(open(positions)));
+  const ring = open(withPole(unwrapped(spread(open(positions)))));
   if (ring.length < 3) {
     return [];
   }

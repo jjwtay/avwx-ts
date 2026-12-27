@@ -1,7 +1,7 @@
 {
   "name": "@avwx-ts/geojson",
   "version": "0.0.0",
-  "description": "Converts METAR, TAF, PIREP, SIGMET, G-AIRMET and stations of the Aviation Weather Center to GeoJSON.",
+  "description": "Converts aviation weather to GeoJSON: METAR, TAF, PIREP, SIGMET, G-AIRMET, advisories and significant weather forecasts.",
   "keywords": [
     "aviation",
     "geojson",

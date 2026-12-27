@@ -210,6 +210,114 @@ export interface AirmetProperties extends HazardArea, Wind {
   readonly weather?: string;
 }
 
+/** What the features of every advisory of IWXXM have. */
+export interface Advisory {
+  /** The center that issued it. */
+  readonly centerId?: string;
+  readonly centerName?: string;
+  /** Such as `2026/4`. */
+  readonly advisoryNumber?: string;
+  readonly issuedAt?: string;
+  readonly nextAdvisoryAt?: string;
+  readonly remarks?: string;
+  /** The moment that the feature is for. The place of a volcano has none. */
+  readonly validAt?: string;
+  /** Whether it is expected, and not observed. */
+  readonly isForecast?: true;
+}
+
+/** The properties of an advisory for volcanic ash. Its geometry is an area, or a point for the volcano. */
+export interface VolcanicAshAdvisoryProperties extends Advisory {
+  readonly product: "volcanic-ash-advisory";
+  readonly hazard: "VA" | "VOLCANO";
+  /** The name of the volcano, often with its number. */
+  readonly qualifier?: string;
+  /** The state, or the region. */
+  readonly region?: string;
+  /** Whether the ash is estimated, and not observed. */
+  readonly isEstimated?: true;
+  readonly baseFtMsl?: number;
+  readonly topFtMsl?: number;
+  /** Where it moves to: a point of the compass such as `SW`, or degrees. */
+  readonly movementDirection?: string;
+  readonly movementSpeedKt?: number;
+  /** The height of the volcano. */
+  readonly elevationFt?: number;
+}
+
+/**
+ * The properties of an advisory for a tropical cyclone. Its geometry is a point for the center, or an
+ * area for the cumulonimbus around it.
+ */
+export interface TropicalCycloneAdvisoryProperties extends Advisory {
+  readonly product: "tropical-cyclone-advisory";
+  readonly hazard: "TC" | "CB";
+  /** The name of the cyclone. */
+  readonly qualifier?: string;
+  readonly baseFtMsl?: number;
+  readonly topFtMsl?: number;
+  /** Where it moves to: a point of the compass such as `SW`, or degrees. */
+  readonly movementDirection?: string;
+  /** It is 0 when the cyclone does not move. */
+  readonly movementSpeedKt?: number;
+  /** `NC` for no change, `INTSF` when it gets stronger, `WKN` when it gets weaker. */
+  readonly change?: string;
+  readonly centralPressureHpa?: number;
+  /** The strongest wind at the surface, as the mean of 10 minutes. */
+  readonly windSpeedKt?: number;
+}
+
+/** The properties of an advisory for space weather. Its geometry is an area, which can go around the earth. */
+export interface SpaceWeatherAdvisoryProperties extends Advisory {
+  readonly product: "space-weather-advisory";
+  /** The effects as the text of an advisory has them, such as `HF COM AND GNSS`. */
+  readonly hazard?: string;
+  /** `MOD` or `SEV`. */
+  readonly qualifier: string;
+  /** `HF_COM`, `SATCOM`, `GNSS` or `RADIATION`. */
+  readonly effects?: readonly string[];
+  /** Such as `HNH` for the high latitudes of the northern hemisphere, or `DAYSIDE`. */
+  readonly regions?: readonly string[];
+  readonly baseFtMsl?: number;
+  readonly topFtMsl?: number;
+}
+
+/**
+ * The properties of a significant weather forecast (SIGWX). Its geometry is an area, a line for the axis
+ * of a jet stream, or a point for the wind on it and for places.
+ */
+export interface SignificantWeatherProperties {
+  readonly product: "significant-weather";
+  /** `London` or `Washington`. */
+  readonly centerName?: string;
+  /** Names the phenomenon. The wind of a jet stream has that of its axis. */
+  readonly featureId?: string;
+  readonly issuedAt?: string;
+  /** The moment of the data that it is calculated from. */
+  readonly baseTime?: string;
+  /** The moment that it is a forecast for. */
+  readonly validAt?: string;
+  /**
+   * `TURB`, `ICE`, `CB` or another type of clouds, `CLOUD` without a type, `JETSTREAM`, `TROPOPAUSE`,
+   * `VOLCANO`, `TC`, `SS`, `RDOACT CLD`, or another phenomenon by its code of WMO.
+   */
+  readonly hazard?: string;
+  /** Such as `MOD` or `SEV`, `ISOL EMBD` for clouds, or the name of a volcano, a cyclone or a site. */
+  readonly qualifier?: string;
+  /** Not there when it is below what the forecast is for. */
+  readonly baseFtMsl?: number;
+  /** Not there when it is above what the forecast is for. */
+  readonly topFtMsl?: number;
+  /** The height of the tropopause, or of the strongest wind of a jet stream. */
+  readonly levelFtMsl?: number;
+  /** Where the wind of a jet stream comes from, in degrees from true north, by the way of its axis. */
+  readonly windDirectionDeg?: number;
+  readonly windSpeedKt?: number;
+  /** From where on the wind of a jet stream has 80 knots. It is given for 120 knots and more. */
+  readonly strongWindBaseFtMsl?: number;
+  readonly strongWindTopFtMsl?: number;
+}
+
 /** A height in feet above the sea, the surface, or the freezing level. */
 export type Altitude = number | "SFC" | "FZL";
 

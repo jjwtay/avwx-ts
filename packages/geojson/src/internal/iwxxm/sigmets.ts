@@ -15,6 +15,7 @@ import { areaOf, limitsOf, pointIn } from "./areas.js";
 import { given } from "./given.js";
 import { hazardOfReport, movementOf } from "./hazards.js";
 import { momentOf } from "./times.js";
+import { reportsOf } from "./links.js";
 
 type AnySigmet = SIGMET | TropicalCycloneSIGMET | VolcanicAshSIGMET;
 type SigmetGeometry = Polygon | MultiPolygon | Point;
@@ -86,7 +87,7 @@ export function sigmetsToGeoJson(
   document: IwxxmDocument,
   options: ToGeoJsonOptions = {},
 ): FeatureCollection<SigmetGeometry, SigmetProperties> {
-  return collectionOf(document.reports, "reports", options, (sigmet, report) => {
+  return collectionOf(reportsOf(document), "reports", options, (sigmet, report) => {
     if (!isSigmet(sigmet)) {
       return [];
     }

@@ -1,6 +1,7 @@
 /** Times of GML, as they are written. */
 import type {
   AbstractTimeObjectPropertyType,
+  TimeInstantPropertyType,
   TimePeriodType,
   TimePositionType,
 } from "@avwx-ts/iwxxm";
@@ -27,3 +28,6 @@ export function momentOf(time: AbstractTimeObjectPropertyType | undefined): stri
   }
   return object?.kind === "TimePeriod" ? periodOf(object).from : undefined;
 }
+
+export const momentOfInstant = (time: TimeInstantPropertyType | undefined): string | undefined =>
+  textOf(time?.TimeInstant?.timePosition);

@@ -7,6 +7,7 @@ import { defined } from "../defined.js";
 import { aerodromeOf } from "./aerodrome.js";
 import { surfaceWeather } from "./surface-weather.js";
 import { type Period, periodOf } from "./times.js";
+import { reportsOf } from "./links.js";
 
 type Indicator = MeteorologicalAerodromeForecastType["changeIndicator"];
 
@@ -104,7 +105,7 @@ export function tafsToGeoJson(
   document: IwxxmDocument,
   options: ToGeoJsonOptions = {},
 ): FeatureCollection<Point, TafProperties> {
-  return collectionOf(document.reports, "reports", options, (taf, report) => {
+  return collectionOf(reportsOf(document), "reports", options, (taf, report) => {
     if (taf.kind !== "TAF") {
       return [];
     }

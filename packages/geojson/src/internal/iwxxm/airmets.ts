@@ -8,6 +8,7 @@ import { areaOf, limitsOf } from "./areas.js";
 import { hazardOfReport, movementOf } from "./hazards.js";
 import { degreesOf, knotsOf, statuteMilesOf } from "./quantities.js";
 import { weatherOf } from "./surface-weather.js";
+import { reportsOf } from "./links.js";
 
 /**
  * Converts AIRMETs of IWXXM to a feature for each of their areas. The G-AIRMETs of the United States
@@ -21,7 +22,7 @@ export function airmetsToGeoJson(
   document: IwxxmDocument,
   options: ToGeoJsonOptions = {},
 ): FeatureCollection<Polygon | MultiPolygon, AirmetProperties> {
-  return collectionOf(document.reports, "reports", options, (airmet, report) => {
+  return collectionOf(reportsOf(document), "reports", options, (airmet, report) => {
     if (airmet.kind !== "AIRMET") {
       return [];
     }

@@ -30,12 +30,16 @@ properties.windSpeedKt; // 14
 
 `@avwx-ts/geojson/iwxxm` has these, which take what `parseIwxxm` gives and only convert the reports of their kind:
 
-| Function           | Properties         | Geometry                                                                               |
-| ------------------ | ------------------ | -------------------------------------------------------------------------------------- |
-| `metarsToGeoJson`  | `MetarProperties`  | A point                                                                                |
-| `tafsToGeoJson`    | `TafProperties`    | A point for each period of the TAF                                                     |
-| `sigmetsToGeoJson` | `SigmetProperties` | An area for now, and one for later; a point when only the center of a cyclone is known |
-| `airmetsToGeoJson` | `AirmetProperties` | An area                                                                                |
+| Function                             | Properties                          | Geometry                                                                               |
+| ------------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------- |
+| `metarsToGeoJson`                    | `MetarProperties`                   | A point                                                                                |
+| `tafsToGeoJson`                      | `TafProperties`                     | A point for each period of the TAF                                                     |
+| `sigmetsToGeoJson`                   | `SigmetProperties`                  | An area for now, and one for later; a point when only the center of a cyclone is known |
+| `airmetsToGeoJson`                   | `AirmetProperties`                  | An area                                                                                |
+| `volcanicAshAdvisoriesToGeoJson`     | `VolcanicAshAdvisoryProperties`     | A point for the volcano, and areas for the ash                                         |
+| `tropicalCycloneAdvisoriesToGeoJson` | `TropicalCycloneAdvisoryProperties` | Points for the center now and later, and areas for its cumulonimbus                    |
+| `spaceWeatherAdvisoriesToGeoJson`    | `SpaceWeatherAdvisoryProperties`    | An area for each region                                                                |
+| `significantWeatherToGeoJson`        | `SignificantWeatherProperties`      | Areas, lines for jet streams, and points for the wind on them and for places           |
 
 `product` tells the properties apart when several are in one collection. A property is only there when the report has it.
 
@@ -50,6 +54,13 @@ properties.windSpeedKt; // 14
 
 - **IWXXM has no raw text,** so its features do not have it. Its units are converted and rounded, such as meters per second to whole knots.
 - **A SIGMET of IWXXM can have several features:** one for each area, and those with `expectedAt` are where the hazard is expected at that time.
+- **`hazard` says what a feature is,** with the same codes for SIGMETs, advisories and forecasts, such as `TURB`, `ICE`, `VA` or `TC`. `qualifier` is how strong it is, or its name.
+- **Features of an advisory that are expected** have `isForecast`, and all but the volcano have `validAt`.
+- **The splines of a significant weather forecast** become lines through all of their positions, with more positions in between. The directions that a spline has at its ends are not used.
+- **The direction of the wind on a jet stream** is calculated from its axis, since the forecast only has the speed.
+- **Areas can go around the earth or a pole,** and the side of the day is half of the earth. An area around a pole goes along the edge of the map at 90 degrees.
+
+The significant weather forecast was only tried with the example of WMO: that of the World Area Forecast Centres needs an account.
 
 ## What is left out
 
@@ -63,4 +74,4 @@ metarsToGeoJson(response, {
 
 These are left out without a report: the flags of a METAR, its precipitation, snow, and its lowest and highest temperatures, the temperatures and the remarks of a TAF, and the vertical gusts of a PIREP. The raw text has them.
 
-Of IWXXM, the trends, the runway visual ranges, the state of the sea and the recent weather of a METAR are left out, and the temperatures of a TAF. Its advisories have no functions yet.
+Of IWXXM, the trends, the runway visual ranges, the state of the sea and the recent weather of a METAR are left out, and the temperatures of a TAF. That an advisory expects nothing at a time is only told to `onReport`. Notices of volcano observatories and the information on concentrations of ash have no functions yet.

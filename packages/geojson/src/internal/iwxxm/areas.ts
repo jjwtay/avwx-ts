@@ -11,8 +11,9 @@ import type { MultiPolygon, Point, Polygon, Position } from "geojson";
 import { circleAround } from "../circle.js";
 import type { Report } from "../collection.js";
 import { polygonOf } from "../polygons.js";
+import { smooth } from "../smooth.js";
 import { given } from "./given.js";
-import { positionsIn } from "./positions.js";
+import { isOnEarth, positionsIn } from "./positions.js";
 import { feetOf, metersOf, type Quantity } from "./quantities.js";
 
 type Segment = NonNullable<Curve["segments"]["AbstractCurveSegment"]>[number];
@@ -30,7 +31,14 @@ function positionsOfSegment(segment: Segment, report: Report): readonly Position
   if (segment.kind === "CircleByCenterPoint") {
     const [center] = positionsIn(segment.pos?.value ?? segment.posList?.value);
     const radius = metersOf(segment.radius, report);
-    return center === undefined || radius === undefined ? [] : circleAround(center, radius);
+    if (center === undefined || radius === undefined) {
+      return [];
+    }
+    // The circle around a place that is not on the earth would be somewhere on it.
+    return isOnEarth(center) ? circleAround(center, radius) : [center];
+  }
+  if (segment.kind === "CubicSpline") {
+    return smooth(listed(segment.posList, segment.items as Items | undefined));
   }
   if (segment.kind === "LineStringSegment" || segment.kind === "GeodesicString") {
     return listed(segment.posList, segment.items as Items | undefined);
@@ -76,7 +84,12 @@ export function areaOf(
       if (patch.interior !== undefined && patch.interior.length > 0) {
         report("has an area with a hole, which is filled");
       }
-      return [positionsOfRing(patch.exterior.AbstractRing, report)];
+      const positions = positionsOfRing(patch.exterior.AbstractRing, report);
+      if (!positions.every(isOnEarth)) {
+        report("has a position that is not on the earth");
+        return [];
+      }
+      return [positions];
     }),
   );
 }
@@ -84,7 +97,7 @@ export function areaOf(
 /** The point of a cyclone. */
 export function pointIn(property: PointPropertyType | undefined): Point | undefined {
   const [position] = positionsIn(property?.Point?.pos?.value);
-  return position && { type: "Point", coordinates: position };
+  return position && isOnEarth(position) ? { type: "Point", coordinates: position } : undefined;
 }
 
 /** A limit in feet: 0 for the ground, and none for one that is not a number, such as `UNL`. */

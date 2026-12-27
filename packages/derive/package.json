@@ -1,6 +1,6 @@
 {
   "name": "@avwx-ts/derive",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Calculates the ceiling and the flight category (VFR, MVFR, IFR, LIFR) of aviation weather.",
   "keywords": [
     "aviation",

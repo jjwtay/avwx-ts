@@ -62,10 +62,11 @@ export function tropicalCycloneAdvisoriesToGeoJson(
     if (advisory.kind !== "TropicalCycloneAdvisory") {
       return [];
     }
+    const cycloneName = advisory.tropicalCycloneName?.TropicalCyclone?.nameElement;
     const common = {
       product: "tropical-cyclone-advisory" as const,
       ...ofAdvisory(advisory, advisory.issuingTropicalCycloneAdvisoryCentre),
-      qualifier: advisory.tropicalCycloneName?.TropicalCyclone?.nameElement,
+      cycloneName,
     };
     const now = advisory.observation?.TropicalCycloneObservedConditions;
     const validAt = momentOf(now?.phenomenonTime);
@@ -77,6 +78,7 @@ export function tropicalCycloneAdvisoriesToGeoJson(
             defined({
               ...common,
               hazard: "TC" as const,
+              qualifier: cycloneName,
               validAt,
               ...observedOf(now, report),
               windSpeedKt: knotsOf(now.maximumSurfaceWindSpeed, report),
@@ -106,6 +108,7 @@ export function tropicalCycloneAdvisoriesToGeoJson(
               defined({
                 ...common,
                 hazard: "TC" as const,
+                qualifier: cycloneName,
                 validAt: momentOf(later.phenomenonTime),
                 isForecast: true as const,
                 windSpeedKt: knotsOf(later.maximumSurfaceWindSpeed, report),

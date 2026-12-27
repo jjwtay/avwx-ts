@@ -93,6 +93,10 @@ A check against the live cache files is a command of its own, `npm run check:liv
 - **No icing that AWC infers is paler** than what the pilot says, which goes before it. `NEGclr` came with aircraft that seemed clear of clouds: 5 of 590 reports, in one of which the pilot said it too.
 - **Areas have one color for each hazard,** near to those of AWC. The edge of a SIGMET is solid, and that of a G-AIRMET dashed and thinner. The text has the hazard and its heights, so that the color is not the only sign.
 - **Convective SIGMETs come and go,** with a hazard that the schema does not mention, `CONV`, and their movement in degrees. `MOV FROM 240` is 60, so it is where they move to.
+- **The style `icao` is functions of its own,** `icaoSymbol` and `icaoStyle`, and not an option of the others: the charts have other things on them, and no PIREPs or stations. Checked against model SN and the model charts of WMO-No. 49, Volume II, edition 2018 with the update of 2021, which has the same symbols as Annex 3 of ICAO, edition 18.
+  - One color and no fillings. A flyer of ICAO suggests colors for the forecasts of the World Area Forecast System, but it could not be found any more.
+  - The sheet has nothing for space weather, and only the cyclone of the northern hemisphere.
+  - A scalloped edge needs the positions in pixels, so it is a function for paths, and not a part of the style.
 - **Artwork:** WorldWeatherSymbols of the OGC has 541 symbols of WMO and ICAO under CC BY 4.0, which needs attribution. For icing and turbulence it has only moderate and severe, so the others are drawn here. The icons of AWC are not copied.
 
 ## IWXXM
@@ -109,7 +113,12 @@ A check against the live cache files is a command of its own, `npm run check:liv
   - Wrong: longitude before latitude in a METAR, a visibility in a TAF times a hundred, and `VRB` as 0 degrees.
 - **It is repaired only where nothing has to be guessed,** and so that a repair does no harm once AWC corrects its document, as far as that can be known. `check:live` compares both formats to find out.
 - **One correction of the schema:** `timeIndicator` of a SIGMET becomes optional.
-- **Not converted to GeoJSON yet:** the advisories, the significant weather forecast, and the trends of a METAR. The advisories come with the style `icao`, which has symbols for them.
+- **`hazard` has the same codes everywhere,** those of SIGMETs, so that one style takes the features of SIGMETs, advisories and forecasts.
+- **Links in a document are followed.** A space weather advisory has regions that stay affected as a link to those before.
+- **Areas around the earth or a pole** are in the examples of WMO for space weather, and so is half of the earth for the side of the day. A center of `9999 9999` is left out and reported.
+- **Splines go through all of their positions,** and the directions of their ends are not used, since the example of WMO has placeholders for them.
+- **The significant weather forecast was only tried with the example of WMO.** Real ones need an account for SADIS or WIFS, and the test data of the Met Office could not be downloaded.
+- **Not converted to GeoJSON:** the notices of volcano observatories, the information on concentrations of ash, and the trends of a METAR.
 
 ## Order
 
@@ -119,7 +128,7 @@ A check against the live cache files is a command of its own, `npm run check:liv
    - Done when the flight category that is calculated is that of AWC for all current METARs, or each difference is explained.
 3. **Symbols, 0.3.0** (done, not released)**:** PIREPs, then station plots and wind barbs, then styles of areas, in the style `awc`.
 4. **IWXXM, 0.4.0** (done, not released)**:** types, parser, and GeoJSON for METAR, SPECI, TAF, SIGMET and AIRMET.
-5. **The style `icao`,** after its conventions are checked against the documents of ICAO and WMO, with the products that only IWXXM has, and their GeoJSON.
+5. **The style `icao`, 0.5.0** (done, not released)**:** symbols and styles of the international charts, and GeoJSON for the advisories and the significant weather forecast.
 
 The documentation site comes with the first release.
 

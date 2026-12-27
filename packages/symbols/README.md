@@ -1,15 +1,18 @@
 # @avwx-ts/symbols
 
-Draws the symbols of aviation weather as SVG text, for any map or page. The styles of SIGMETs and G-AIRMETs are plain data. It has no dependencies.
+Draws the symbols of aviation weather as SVG text, for any map or page. The styles of areas are plain data. It has no dependencies.
 
-| Function        | What it draws                                                  |
-| --------------- | -------------------------------------------------------------- |
-| `pirepSymbol`   | Turbulence, low-level wind shear and icing of a PIREP          |
-| `stationSymbol` | A station plot of a METAR, or of a period of a TAF             |
-| `weatherSymbol` | Weather such as `-SN BR`                                       |
-| `windBarb`      | Wind                                                           |
-| `sigmetStyle`   | The style of the area of a SIGMET, as plain data               |
-| `gairmetStyle`  | The style of the area or the line of a G-AIRMET, as plain data |
+| Function        | What it draws                                                             |
+| --------------- | ------------------------------------------------------------------------- |
+| `pirepSymbol`   | Turbulence, low-level wind shear and icing of a PIREP                     |
+| `stationSymbol` | A station plot of a METAR, or of a period of a TAF                        |
+| `weatherSymbol` | Weather such as `-SN BR`                                                  |
+| `windBarb`      | Wind                                                                      |
+| `sigmetStyle`   | The style of the area of a SIGMET, as plain data                          |
+| `gairmetStyle`  | The style of the area or the line of a G-AIRMET, as plain data            |
+| `icaoSymbol`    | A symbol of the international charts                                      |
+| `icaoStyle`     | The style of an area or a line of the international charts, as plain data |
+| `scallopedPath` | The edge of an area of significant weather, as the data of an SVG path    |
 
 ```sh
 npm install @avwx-ts/symbols
@@ -100,3 +103,39 @@ sigmetStyle({ hazard: "TURB", qualifier: "SEV", baseFtMsl: 25000, topFtMsl: 3900
 - **`text` is for the map,** with heights in hundreds of feet. `TOP 450` is up to 45,000 feet, and `ABV 240` above 24,000. A freezing level has its height, such as `080`.
 - **The edge** is solid and 3 pixels wide for a SIGMET, and dashed and 2 pixels wide for a G-AIRMET.
 - **`colors`** replaces single colors by the kind of the hazard, such as `{ icing: "navy" }`. A hazard that is not known is gray, and in the text.
+
+## International charts
+
+```ts
+import { icaoStyle, icaoSymbol, scallopedPath } from "@avwx-ts/symbols";
+
+icaoSymbol({ hazard: "VOLCANO", qualifier: "ETNA" })?.svg;
+
+const { edge, text } = icaoStyle({ hazard: "CB", qualifier: "ISOL EMBD", topFtMsl: 45000 });
+edge; // "scalloped"
+text; // "ISOL EMBD CB\n450\nXXX"
+```
+
+They take the properties of SIGMETs, advisories and significant weather forecasts of `@avwx-ts/geojson/iwxxm`, and SIGMETs of `@avwx-ts/geojson/awc`. The convention is the sheet of notations that ICAO and WMO have for flight documentation (model SN), as in WMO-No. 49, Volume II, edition 2018 with the update of 2021. The drawings are our own.
+
+| Hazard                                                      | Area or line     | Symbol                                                                           |
+| ----------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| `CB` and other clouds, `TS`                                 | Scalloped        |                                                                                  |
+| `ICE`                                                       | Scalloped        | For moderate and severe                                                          |
+| `TURB`                                                      | Heavy and broken | For moderate and severe                                                          |
+| `JETSTREAM`                                                 | Heavy            | The wind on it, with pennants, `FL320`, and `220/400` for where it has 80 knots  |
+| `VA`                                                        | Thin             |                                                                                  |
+| `TROPOPAUSE`                                                | Thin             | Its height in a frame, or in a pentagon with `extreme` for a high or a low point |
+| `FZLVL`                                                     | Thin and broken  | Its height in a frame, such as `0°:100`                                          |
+| `VOLCANO`, `TC`, `RDOACT CLD`, `SS`, `DS`, `MTW`, `MT_OBSC` | Scalloped        | Yes                                                                              |
+| `SFC_WND`                                                   | Scalloped        | Its speed in knots, in a diamond                                                 |
+| Space weather, such as `HF COM`                             | Thin             |                                                                                  |
+
+- **It has one color and no filling,** as on the charts. `color` of `icaoStyle` and `colors` of `icaoSymbol` change it.
+- **`undefined`** is the result when the sheet has no symbol, such as for light turbulence, or when the height or the wind to show is not known.
+- **The top is over the base** in the text, in hundreds of feet. `XXX` is for one that is not given. The charts have it for what is beyond the heights that they are for.
+- **The dot at the foot of a volcano** lies on the place. `anchor` has that.
+- **Most maps cannot draw a scalloped edge.** `scallopedPath` makes it from the positions in pixels, for SVG or a canvas. Without it, a plain line still shows the right area.
+- **Not from the sheet:** it has nothing for space weather. `isSouthern` puts the pennants on the other side and mirrors the cyclone, which is the custom south of the equator, but the sheet only shows the northern one.
+- **Not drawn:** squall lines, fronts, convergence zones and the state of the sea. The marks for where a jet stream changes are not drawn either.
+- **PIREPs and stations have no style of their own here.** The sheet has turbulence and icing as moderate and severe only, for which PIREPs have nearly the same shapes, and no station plot. `units: "metric"` has the units used in many countries.

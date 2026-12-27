@@ -256,3 +256,77 @@ export interface GairmetArea {
   readonly freezingLevelBaseFtMsl?: AreaAltitude;
   readonly freezingLevelTopFtMsl?: AreaAltitude;
 }
+
+/**
+ * What a symbol or a style of the international charts depends on. The properties of SIGMETs,
+ * advisories and significant weather forecasts of `@avwx-ts/geojson` are one.
+ */
+export interface IcaoWeather {
+  /** Such as `TURB`, `ICE`, `CB`, `JETSTREAM`, `TROPOPAUSE`, `VOLCANO`, `VA` or `TC`. */
+  readonly hazard?: string;
+  /** Such as `SEV` or `ISOL EMBD`, or the name of a volcano or a cyclone. */
+  readonly qualifier?: string;
+  readonly baseFtMsl?: AreaAltitude;
+  readonly topFtMsl?: AreaAltitude;
+  /** The height of the tropopause, of a freezing level, or of the strongest wind of a jet stream. */
+  readonly levelFtMsl?: AreaAltitude;
+  /** Whether it is the highest or the lowest point of the tropopause around it. */
+  readonly extreme?: "high" | "low";
+  /** Where the wind of a jet stream comes from, in degrees from true north. */
+  readonly windDirectionDeg?: number;
+  /** Of a jet stream, or at the surface. */
+  readonly windSpeedKt?: number;
+  /** From where to where the wind of a jet stream has 80 knots. */
+  readonly strongWindBaseFtMsl?: number;
+  readonly strongWindTopFtMsl?: number;
+  /** Whether it is expected, and not observed. */
+  readonly isForecast?: boolean;
+}
+
+/** How the symbols of the international charts are drawn. */
+export interface IcaoSymbolOptions {
+  /**
+   * The height of a simple symbol in pixels. Others are larger or smaller in proportion.
+   *
+   * @defaultValue 32
+   */
+  readonly size?: number;
+  /** The colors that are not the usual ones. */
+  readonly colors?: Partial<SymbolColors>;
+  /**
+   * Whether the place is south of the equator, where the pennants of wind are on the other side, and
+   * cyclones turn the other way.
+   *
+   * @defaultValue false
+   */
+  readonly isSouthern?: boolean;
+}
+
+/** How to draw an area or a line of the international charts. */
+export interface IcaoAreaStyle extends AreaStyle {
+  /**
+   * `scalloped` for an edge of small arcs, like the edge of a cloud. `scallopedPath` draws it, since most
+   * maps cannot. Without it a plain line still shows the right area.
+   */
+  readonly edge: "line" | "scalloped";
+}
+
+/** How areas of the international charts are styled. */
+export interface IcaoStyleOptions {
+  /**
+   * The one color of all lines, as CSS writes it.
+   *
+   * @defaultValue Nearly black, as on the charts
+   */
+  readonly color?: string;
+}
+
+/** How a scalloped edge is drawn. */
+export interface ScallopOptions {
+  /**
+   * The width of each arc in pixels.
+   *
+   * @defaultValue 12
+   */
+  readonly size?: number;
+}

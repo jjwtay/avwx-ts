@@ -25,14 +25,17 @@ interface Frame {
   readonly key: string;
   /** The height in pixels. */
   readonly size: number;
-  /** The width and the height that the content is drawn on. Its middle lies on the place. */
+  /** The width and the height that the content is drawn on. */
   readonly grid: readonly [width: number, height: number];
+  /** The point of the grid that lies on the place, or its middle. */
+  readonly anchor?: readonly [x: number, y: number];
 }
 
 /** A whole image. */
-export function symbolOf({ content, label, key, size, grid }: Frame): MapSymbol {
+export function symbolOf({ content, label, key, size, grid, anchor }: Frame): MapSymbol {
   const [gridWidth, gridHeight] = grid;
   const width = (size * gridWidth) / gridHeight;
+  const [x, y] = anchor ?? [gridWidth / 2, gridHeight / 2];
   const title = capitalized(label);
   return {
     svg: [
@@ -42,7 +45,7 @@ export function symbolOf({ content, label, key, size, grid }: Frame): MapSymbol 
     ].join(""),
     width,
     height: size,
-    anchor: [width / 2, size / 2],
+    anchor: [(x * size) / gridHeight, (y * size) / gridHeight],
     key,
     label: title,
   };

@@ -1,38 +1,13 @@
 import type { AreaStyle, AreaStyleOptions, GairmetArea, SigmetArea } from "../types.js";
 import { altitudeLabel, altitudeText, rangeLabel, rangeText } from "./altitudes.js";
-import { AREA_COLORS, type Hazard, HAZARDS, qualifierLabel } from "./hazards.js";
+import { AREA_COLORS, HAZARDS } from "./hazards.js";
+import { joined, namesOf } from "./names.js";
 
 const CHANGES: ReadonlyMap<string | undefined, string> = new Map([
   ["NC", "no change"],
   ["INTSF", "intensifying"],
   ["WKN", "weakening"],
 ]);
-
-const isGiven = (part: string | undefined): part is string => part !== undefined && part !== "";
-
-const joined = (parts: readonly (string | undefined)[], separator: string): string =>
-  parts.filter(isGiven).join(separator);
-
-/** The hazard in the short text and in English. */
-function namesOf(
-  code: string | undefined,
-  qualifier: string | undefined,
-  hazard: Hazard | undefined,
-): { readonly text: string; readonly label: string } {
-  if (hazard === undefined) {
-    const text = joined([qualifier, code], " ");
-    return { text: text === "" ? "?" : text, label: joined(["unknown hazard", text], ", ") };
-  }
-  const short = hazard.text ?? code;
-  if (hazard.isNamed) {
-    return {
-      text: joined([short, qualifier], "\n"),
-      label: joined([hazard.label, qualifier], ", "),
-    };
-  }
-  const how = qualifier === undefined ? undefined : qualifierLabel(qualifier);
-  return { text: joined([qualifier, short], " "), label: joined([how, hazard.label], " ") };
-}
 
 function movementOf({ movementDirection, movementSpeedKt }: SigmetArea): string | undefined {
   if (movementSpeedKt === 0) {

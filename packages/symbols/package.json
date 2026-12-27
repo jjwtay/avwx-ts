@@ -1,7 +1,7 @@
 {
   "name": "@avwx-ts/symbols",
   "version": "0.0.0",
-  "description": "Draws the symbols of aviation weather as SVG: icing, turbulence and wind shear of PIREPs.",
+  "description": "Draws the symbols of aviation weather as SVG: PIREPs, station plots, wind, and the international charts of significant weather.",
   "keywords": [
     "aviation",
     "icing",

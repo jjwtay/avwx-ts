@@ -126,12 +126,13 @@ describe("tropicalCycloneAdvisoriesToGeoJson", () => {
       centerName: "MIAMI",
       advisoryNumber: "2026/13",
       issuedAt: "2026-01-01T00:00:00Z",
-      qualifier: "GLORIA",
+      cycloneName: "GLORIA",
     };
     expect(features.map(({ properties }) => properties)).toEqual([
       {
         ...ofAdvisory,
         hazard: "TC",
+        qualifier: "GLORIA",
         validAt: "2026-01-01T00:00:00Z",
         movementDirection: "NW",
         movementSpeedKt: 11,
@@ -143,6 +144,7 @@ describe("tropicalCycloneAdvisoriesToGeoJson", () => {
       {
         ...ofAdvisory,
         hazard: "TC",
+        qualifier: "GLORIA",
         validAt: "2026-01-01T06:00:00Z",
         isForecast: true,
         windSpeedKt: 49,

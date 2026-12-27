@@ -252,8 +252,10 @@ export interface VolcanicAshAdvisoryProperties extends Advisory {
 export interface TropicalCycloneAdvisoryProperties extends Advisory {
   readonly product: "tropical-cyclone-advisory";
   readonly hazard: "TC" | "CB";
-  /** The name of the cyclone. */
+  /** The name of the cyclone, for its center only: that of clouds is how many there are. */
   readonly qualifier?: string;
+  /** The name of the cyclone, for its center and its clouds. */
+  readonly cycloneName?: string;
   readonly baseFtMsl?: number;
   readonly topFtMsl?: number;
   /** Where it moves to: a point of the compass such as `SW`, or degrees. */

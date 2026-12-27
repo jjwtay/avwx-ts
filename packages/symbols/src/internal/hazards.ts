@@ -61,6 +61,8 @@ const WORDS: ReadonlyMap<string, string> = new Map([
   ["SQL", "squall line of"],
   ["OCNL", "occasional"],
   ["ISOL", "isolated"],
+  ["LGT", "light"],
+  ["EXTM", "extreme"],
 ]);
 
 /** `qualifier` in English. A word that is not known stays as it is. */

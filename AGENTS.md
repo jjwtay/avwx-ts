@@ -38,6 +38,14 @@ This repository houses the `@avwx-ts` packages: typed libraries for aviation wea
 - **No Fetching and No Map Libraries.** Nothing here depends on one, or converts to the styles of one.
 - **Fixtures:** Documents of AWC are in the public domain and can be committed, with their source. Those of others only when their license allows it.
 
+## Documentation
+
+The site in `docs/` (VitePress) is not online yet: no workflow publishes it. `npm run docs:dev` shows it.
+
+- **The API Reference Is Generated** from the doc comments into `docs/api/`, with a page for each entry point. An export without one fails `npm run docs:api`. A new entry point is added to `docs/scripts/api/packages.ts`. The pages for IWXXM leave out what is of the schemas that it uses.
+- **Package Pages Are READMEs:** `docs/packages/*.md` include them. Guides are in `docs/guide/`.
+- **The Page About the Symbols** draws them with the sources of `@avwx-ts/symbols`; `docs/guide/gallery.ts` has what it shows.
+
 ## Strict Test-Driven Development (TDD) Workflow
 
 Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** cycle: a failing test first, that fails for the right reason, then the least code that makes it pass, then cleaning up. Test behavior through the public API whenever possible. Include type-level assertions (`expectTypeOf`) for generic or complex public types.
@@ -52,6 +60,6 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 
 ## Definition of Done (Completion Gate)
 
-1. `npm run check` passes: `npm run generate:check`, `oxfmt --check`, `oxlint` without warnings, type-checking, tests and build. So does `npm run check:live`, for a change to how documents are read or written.
+1. `npm run check` passes: `npm run generate:check`, `oxfmt --check`, `oxlint` without warnings, type-checking, tests, build and the documentation site. So does `npm run check:live`, for a change to how documents are read or written.
 2. The `README.md` files are updated to reflect any changes to packages, public APIs, behavior, or examples.
 3. A change that affects a published package has a changeset: run `npm run changeset`.

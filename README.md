@@ -24,7 +24,7 @@ const { features } = metarsToGeoJson(parseMetars(await response.text(), saxAdapt
 features.map(({ properties }) => `${properties.stationId}: ${properties.flightCategory}`);
 ```
 
-The [plan](PLAN.md) has the scope and the order. Nothing here is official, and nothing replaces a weather briefing.
+The [documentation](https://jjwtay.github.io/avwx-ts/) has guides, a gallery of the symbols and the API reference. The [plan](PLAN.md) has the scope and the order. Nothing here is official, and nothing replaces a weather briefing.
 
 ## Development
 

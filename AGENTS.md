@@ -40,7 +40,7 @@ This repository houses the `@avwx-ts` packages: typed libraries for aviation wea
 
 ## Documentation
 
-The site in `docs/` (VitePress) is not online yet: no workflow publishes it. `npm run docs:dev` shows it.
+The site in `docs/` (VitePress) is published to GitHub Pages by `.github/workflows/docs.yml`, after each push to `main`. `npm run docs:dev` shows it on your computer.
 
 - **The API Reference Is Generated** from the doc comments into `docs/api/`, with a page for each entry point. An export without one fails `npm run docs:api`. A new entry point is added to `docs/scripts/api/packages.ts`. The pages for IWXXM leave out what is of the schemas that it uses.
 - **Package Pages Are READMEs:** `docs/packages/*.md` include them. Guides are in `docs/guide/`.

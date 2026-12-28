@@ -6,6 +6,8 @@
 
 - a58b0f5: Every symbol has `marks`: the same image as its SVG, as plain data. A canvas can draw it where SVG does not work, such as in a web worker.
 
+  `marks` is a required property of `MapSymbol`. Only code that makes a `MapSymbol` itself has to add it; what the functions of this package return already has it.
+
 ## 0.1.0
 
 ### Minor Changes

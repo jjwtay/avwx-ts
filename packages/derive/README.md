@@ -53,3 +53,4 @@ runwayWind(wind, { headingTrueDeg: 280 });
 - **Both directions are from true north,** as the wind of a METAR and a TAF is. The number of a runway is magnetic, and so is the wind that a tower or an ATIS says. Do not mix them: the difference is more than 15 degrees in some places.
 - **A negative headwind is a tailwind,** and a negative crosswind comes from the left.
 - **Variable wind has no answer,** and the result is `undefined`, as when the speed or the direction is not known. It can come from any side, so the worst case is its whole speed, or that of its gusts, as a crosswind or as a tailwind.
+- **A range of directions is not considered,** such as `250V310` in a METAR. The result is for the main direction, so the crosswind or the tailwind can be stronger at times.

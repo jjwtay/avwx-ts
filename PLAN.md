@@ -20,7 +20,7 @@ Supporting libraries for an application that comes later. They parse and build d
 | `@avwx-ts/awc-parser`   | Parses and builds it                                                                | Generated core |
 | `@avwx-ts/request`      | URLs for the API and the cache files of AWC                                         | Hand-written   |
 | `@avwx-ts/geojson`      | Reports as features, the same for both formats                                      | Hand-written   |
-| `@avwx-ts/derive`       | Flight category and ceiling, and later humidity, wind across a runway               | Hand-written   |
+| `@avwx-ts/derive`       | Flight category and ceiling, humidity, and wind across a runway                     | Hand-written   |
 | `@avwx-ts/symbols`      | Station plots, PIREP symbols and wind barbs as SVG and as data, and styles of areas | Hand-written   |
 | `@avwx-ts/iwxxm`        | Types for IWXXM 2025-2                                                              | Generated      |
 | `@avwx-ts/iwxxm-parser` | Parses and builds it                                                                | Generated core |
@@ -78,6 +78,12 @@ A check against the live cache files is a command of its own, `npm run check:liv
 - A freezing level is a line, not an area.
 - **What AWC writes for something unknown is left out.** That is -99.99 for both coordinates and 9999 for an elevation, of 4 stations in 100, and an altitude of 0 in a PIREP, which is for `FLDURD`, `FLDURC` and `FLUNKN`. A report without a position has no feature, and is reported.
 - **The flight category is calculated,** and not taken from AWC, so that it means the same for TAFs and IWXXM. It was that of AWC for all 5,076 METARs, also where AWC gives none.
+
+## Calculations
+
+- **The wind on a runway takes true directions,** as METARs have them. The name of the property, `headingTrueDeg`, says so at each use, since the number of a runway is magnetic.
+- **Variable wind has no answer** instead of the worst case, which would look like a wind that was measured. The README says what the worst case is.
+- **Humidity is over water,** also below freezing, as the dew point of a METAR is.
 
 ## Symbols
 

@@ -38,7 +38,7 @@ features:
     link: /packages/request
     linkText: "@avwx-ts/request"
   - title: Flight category
-    details: The ceiling, and VFR, MVFR, IFR or LIFR, from plain objects.
+    details: The ceiling, and VFR, MVFR, IFR or LIFR, from plain objects. The humidity and the wind across a runway too.
     link: /packages/derive
     linkText: "@avwx-ts/derive"
 ---

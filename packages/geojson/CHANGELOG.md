@@ -1,5 +1,13 @@
 # @avwx-ts/geojson
 
+## 0.2.0
+
+### Patch Changes
+
+- @avwx-ts/awc@0.2.0
+  - @avwx-ts/derive@0.2.0
+  - @avwx-ts/iwxxm@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

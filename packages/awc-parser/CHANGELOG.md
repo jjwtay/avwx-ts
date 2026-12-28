@@ -1,5 +1,11 @@
 # @avwx-ts/awc-parser
 
+## 0.2.0
+
+### Patch Changes
+
+- @avwx-ts/awc@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @avwx-ts/symbols
 
+## 0.2.0
+
+### Minor Changes
+
+- a58b0f5: Every symbol has `marks`: the same image as its SVG, as plain data. A canvas can draw it where SVG does not work, such as in a web worker.
+
 ## 0.1.0
 
 ### Minor Changes

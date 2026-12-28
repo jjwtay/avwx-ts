@@ -1,5 +1,11 @@
 # @avwx-ts/iwxxm-parser
 
+## 0.2.0
+
+### Patch Changes
+
+- @avwx-ts/iwxxm@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

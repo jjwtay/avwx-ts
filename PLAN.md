@@ -14,16 +14,16 @@ Supporting libraries for an application that comes later. They parse and build d
 
 ## Packages
 
-| Package                 | What it is                                                              | Source         |
-| ----------------------- | ----------------------------------------------------------------------- | -------------- |
-| `@avwx-ts/awc`          | Types for the XML of AWC                                                | Generated      |
-| `@avwx-ts/awc-parser`   | Parses and builds it                                                    | Generated core |
-| `@avwx-ts/request`      | URLs for the API and the cache files of AWC                             | Hand-written   |
-| `@avwx-ts/geojson`      | Reports as features, the same for both formats                          | Hand-written   |
-| `@avwx-ts/derive`       | Flight category and ceiling, and later humidity, wind across a runway   | Hand-written   |
-| `@avwx-ts/symbols`      | Station plots, PIREP symbols and wind barbs as SVG, and styles of areas | Hand-written   |
-| `@avwx-ts/iwxxm`        | Types for IWXXM 2025-2                                                  | Generated      |
-| `@avwx-ts/iwxxm-parser` | Parses and builds it                                                    | Generated core |
+| Package                 | What it is                                                                          | Source         |
+| ----------------------- | ----------------------------------------------------------------------------------- | -------------- |
+| `@avwx-ts/awc`          | Types for the XML of AWC                                                            | Generated      |
+| `@avwx-ts/awc-parser`   | Parses and builds it                                                                | Generated core |
+| `@avwx-ts/request`      | URLs for the API and the cache files of AWC                                         | Hand-written   |
+| `@avwx-ts/geojson`      | Reports as features, the same for both formats                                      | Hand-written   |
+| `@avwx-ts/derive`       | Flight category and ceiling, and later humidity, wind across a runway               | Hand-written   |
+| `@avwx-ts/symbols`      | Station plots, PIREP symbols and wind barbs as SVG and as data, and styles of areas | Hand-written   |
+| `@avwx-ts/iwxxm`        | Types for IWXXM 2025-2                                                              | Generated      |
+| `@avwx-ts/iwxxm-parser` | Parses and builds it                                                                | Generated core |
 
 The two formats have a parser each, unlike in `wms-ts`: the types of AWC are 1,600 lines, and those of IWXXM 50,000.
 
@@ -82,7 +82,7 @@ A check against the live cache files is a command of its own, `npm run check:liv
 ## Symbols
 
 - **Input is a small plain object,** with functions that make it from the documents of each format. Weather from elsewhere can be drawn too.
-- **Output is SVG as text,** the pixel that lies on the place, and a key that is the same for the same image, for a cache. For areas it is plain data: colors, widths, dashes and a label.
+- **Output is SVG as text, and the same image as plain data,** since no browser can draw SVG in a web worker. Both are written from the same elements. With them come the pixel that lies on the place, and a key that is the same for the same image, for a cache. For areas it is plain data: colors, widths, dashes and a label.
 - **A style, `awc` or `icao`,** which does not depend on the format. `awc` comes first. Single settings, such as degrees Celsius, can be changed.
 - **PIREPs first.** No library was found that draws them, while `metar-plot` draws stations.
 - **A PIREP shows all of its hazards** next to each other: turbulence, wind shear and icing, each with its strongest layer. AWC only draws the worst one. An intensity that is missing or not known is gray and dashed, and never drawn as none.

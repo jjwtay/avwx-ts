@@ -100,4 +100,23 @@ describe("the marks of a symbol", () => {
     const { marks } = pirepSymbol({ turbulence: [{ intensity: "SEV" }] }, { colors });
     expect(marks).toContainEqual(expect.objectContaining({ stroke: "url('a&b')" }));
   });
+
+  it("leave out a color that is `none`, which a canvas does not know", () => {
+    const report = { turbulence: [{ intensity: "EXTM" }] };
+    const symbols = [
+      pirepSymbol(report, { colors: { halo: "none", extreme: " NONE " } }),
+      stationSymbol({ stationId: "KDEN" }, { colors: { halo: "none", text: "none" } }),
+    ];
+    for (const { marks, svg } of symbols) {
+      expect(svg).toMatch(/"none"/);
+      expect(JSON.stringify(marks)).not.toMatch(/none/i);
+    }
+    const [, station] = symbols;
+    const text = marksOf(station).find(isText);
+    expect(text).toMatchObject({ text: "KDEN" });
+    expect(text).not.toHaveProperty("fill");
+    expect(text).not.toHaveProperty("stroke");
+    expectTypeOf<SymbolText["fill"]>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<SymbolText["stroke"]>().toEqualTypeOf<string | undefined>();
+  });
 });

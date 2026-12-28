@@ -10,7 +10,7 @@ This repository houses the `@avwx-ts` packages: typed libraries for aviation wea
 - **`@avwx-ts/iwxxm-parser`** (`packages/iwxxm-parser`): parses and builds it. Generated core, hand-written API, which also repairs the IWXXM of AWC.
 - **`@avwx-ts/derive`** (`packages/derive`): calculates the ceiling and the flight category, from plain objects. Hand-written, without dependencies.
 - **`@avwx-ts/geojson`** (`packages/geojson`): converts reports to GeoJSON. The properties are the same for all formats, and each format has an entry point, `/awc` and `/iwxxm`. Hand-written; it needs the types of a format, and not its parser.
-- **`@avwx-ts/symbols`** (`packages/symbols`): draws symbols as SVG text, from plain objects. Hand-written, without dependencies. A drawing never copies the artwork of AWC, only its convention.
+- **`@avwx-ts/symbols`** (`packages/symbols`): draws symbols as SVG text, and as plain data for a canvas, from plain objects. Hand-written, without dependencies. A drawing never copies the artwork of AWC, only its convention.
 - **`@avwx-ts/request`** (`packages/request`): the URLs of the API and the cache files of AWC. Hand-written, without dependencies.
 
 ## Working Rules

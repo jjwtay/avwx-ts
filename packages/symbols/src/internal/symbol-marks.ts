@@ -35,15 +35,27 @@ function after(outer: MarkTransform, inner: MarkTransform): MarkTransform {
   ];
 }
 
+const isShown = (color: string | undefined): color is string =>
+  color !== undefined && color.trim().toLowerCase() !== "none";
+
 const through = (transform: MarkTransform, steps: readonly Step[] = []): MarkTransform =>
   steps.map(matrixOf).reduce(after, transform);
+
+/** The colors that are drawn. A canvas ignores `none`, and would draw with the color that it had before. */
+const shown = (
+  fill: string | undefined,
+  stroke: string | undefined,
+): Pick<SymbolMark, "fill" | "stroke"> => ({
+  ...(isShown(fill) && { fill }),
+  ...(isShown(stroke) && { stroke }),
+});
 
 /** The marks of `element`, whose own coordinates `transform` turns into pixels of the image. */
 export function marksOf(element: SymbolElement, transform: MarkTransform): readonly SymbolMark[] {
   switch (element.type) {
     case "path": {
-      const { steps, ...path } = element;
-      return [{ ...path, transform: through(transform, steps) }];
+      const { steps, fill, stroke, ...path } = element;
+      return [{ ...path, ...shown(fill, stroke), transform: through(transform, steps) }];
     }
     case "text": {
       const { type, text, x, y, align, color, halo } = element;
@@ -56,8 +68,7 @@ export function marksOf(element: SymbolElement, transform: MarkTransform): reado
           y,
           align: ALIGN[align],
           font: FONT,
-          fill: color,
-          stroke: halo,
+          ...shown(color, halo),
           strokeWidth: TEXT.haloWidth,
         },
       ];

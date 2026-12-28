@@ -41,10 +41,10 @@ export interface SymbolText {
   readonly align: "left" | "center" | "right";
   /** As CSS writes it, and as `font` of a canvas takes it. */
   readonly font: string;
-  /** The color of the letters. */
-  readonly fill: string;
-  /** The color of the edge around them. */
-  readonly stroke: string;
+  /** The color of the letters. Without it, they are not filled. */
+  readonly fill?: string;
+  /** The color of the edge around them. Without it, they have none. */
+  readonly stroke?: string;
   /** The width of that edge, before `transform`. */
   readonly strokeWidth: number;
 }

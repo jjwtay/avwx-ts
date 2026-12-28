@@ -1,6 +1,6 @@
 # @avwx-ts/symbols
 
-Draws the symbols of aviation weather as SVG text, for any map or page. The styles of areas are plain data. It has no dependencies.
+Draws the symbols of aviation weather as SVG text, and as plain data for a canvas, for any map or page. The styles of areas are plain data. It has no dependencies.
 
 | Function        | What it draws                                                             |
 | --------------- | ------------------------------------------------------------------------- |
@@ -74,6 +74,7 @@ function draw(
 
 - **The order counts:** the first mark is at the bottom. A path is filled before its lines are drawn, and a text after its edge.
 - **For a screen with more pixels,** scale the context before.
+- **Colors are as they were given,** and one that is `none` is left out. A canvas does not know `var()`, so give it the color itself.
 
 ## PIREPs
 

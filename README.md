@@ -6,7 +6,7 @@ Typed libraries for aviation weather: METAR, TAF, PIREP, SIGMET and G-AIRMET, in
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | [`@avwx-ts/awc-parser`](packages/awc-parser)     | Parses and builds the XML of the Aviation Weather Center                                                     |
 | [`@avwx-ts/geojson`](packages/geojson)           | Converts the reports to GeoJSON, with typed properties                                                       |
-| [`@avwx-ts/derive`](packages/derive)             | Calculates the ceiling and the flight category                                                               |
+| [`@avwx-ts/derive`](packages/derive)             | Calculates the ceiling, the flight category, the humidity and the wind across a runway                       |
 | [`@avwx-ts/request`](packages/request)           | The URLs of its API and its cache files                                                                      |
 | [`@avwx-ts/symbols`](packages/symbols)           | Draws PIREPs, station plots, weather and wind barbs as SVG or for a canvas, and styles SIGMETs and G-AIRMETs |
 | [`@avwx-ts/iwxxm-parser`](packages/iwxxm-parser) | Parses and builds IWXXM, the XML of ICAO and WMO                                                             |

@@ -5,6 +5,9 @@ hero:
   name: avwx-ts
   text: Aviation weather for TypeScript
   tagline: Parsers, GeoJSON and map symbols for METAR, TAF, PIREP, SIGMET and more, from the Aviation Weather Center and in IWXXM.
+  image:
+    src: /logo.svg
+    alt: The logo of avwx-ts, a wind barb
   actions:
     - theme: brand
       text: Get started

@@ -14,6 +14,7 @@ export default defineConfig({
   description:
     "Aviation weather for TypeScript: parsers, GeoJSON and map symbols for METAR, TAF, PIREP, SIGMET and more.",
   base,
+  head: [["link", { rel: "icon", type: "image/svg+xml", href: `${base}logo.svg` }]],
   cleanUrls: true,
   // The gallery draws with the sources of the packages, so it needs no build.
   vite: {
@@ -43,6 +44,9 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    // The wordmark has the name, so the title is not repeated next to it.
+    logo: { light: "/logo-wordmark.svg", dark: "/logo-wordmark-dark.svg", alt: "avwx-ts" },
+    siteTitle: false,
     nav,
     sidebar,
     outline: { level: [2, 3] },

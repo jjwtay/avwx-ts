@@ -1,4 +1,9 @@
-# avwx-ts
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-wordmark-dark.svg">
+    <img src="docs/public/logo-wordmark.svg" alt="avwx-ts" height="80">
+  </picture>
+</h1>
 
 Typed libraries for aviation weather: METAR, TAF, PIREP, SIGMET and G-AIRMET, in the XML of the Aviation Weather Center and in IWXXM.
 

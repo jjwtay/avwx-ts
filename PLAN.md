@@ -122,15 +122,17 @@ A check against the live cache files is a command of its own, `npm run check:liv
 
 ## Order
 
-1. **AWC, 0.1.0** (done, not released)**:** `awc`, `awc-parser` and `request`, for METAR, TAF, SIGMET, G-AIRMET, PIREP and stations.
-   - Done when every report of the cache files is read with nothing reported, and written back to a document that reads the same.
-2. **GeoJSON, 0.2.0** (done, not released)**:** `geojson` for all six, and `derive` with flight category and ceiling.
-   - Done when the flight category that is calculated is that of AWC for all current METARs, or each difference is explained.
-3. **Symbols, 0.3.0** (done, not released)**:** PIREPs, then station plots and wind barbs, then styles of areas, in the style `awc`.
-4. **IWXXM, 0.4.0** (done, not released)**:** types, parser, and GeoJSON for METAR, SPECI, TAF, SIGMET and AIRMET.
-5. **The style `icao`, 0.5.0** (done, not released)**:** symbols and styles of the international charts, and GeoJSON for the advisories and the significant weather forecast.
+All five steps were released together, as 0.1.0 of every package, on December 27, 2026. Open work is in the issues.
 
-The documentation site comes with the first release.
+1. **AWC** (done)**:** `awc`, `awc-parser` and `request`, for METAR, TAF, SIGMET, G-AIRMET, PIREP and stations.
+   - Done when every report of the cache files is read with nothing reported, and written back to a document that reads the same.
+2. **GeoJSON** (done)**:** `geojson` for all six, and `derive` with flight category and ceiling.
+   - Done when the flight category that is calculated is that of AWC for all current METARs, or each difference is explained.
+3. **Symbols** (done)**:** PIREPs, then station plots and wind barbs, then styles of areas, in the style `awc`.
+4. **IWXXM** (done)**:** types, parser, and GeoJSON for METAR, SPECI, TAF, SIGMET and AIRMET.
+5. **The style `icao`** (done)**:** symbols and styles of the international charts, and GeoJSON for the advisories and the significant weather forecast.
+
+The documentation site came with that release.
 
 ## Decisions
 

@@ -33,6 +33,48 @@ symbol.key; // the same for the same image, for a cache
 
 The properties of the features of `pirepsToGeoJson` of [`@avwx-ts/geojson`](../geojson) can be given as they are.
 
+## On a canvas
+
+A web worker cannot draw SVG. `marks` has the same image as plain data, for a canvas:
+
+```ts
+import type { MapSymbol } from "@avwx-ts/symbols";
+
+/** Draws `symbol` with its anchor at `x` and `y`. */
+function draw(
+  context: OffscreenCanvasRenderingContext2D,
+  { marks, anchor }: MapSymbol,
+  x: number,
+  y: number,
+): void {
+  for (const mark of marks) {
+    context.save();
+    context.translate(x - anchor[0], y - anchor[1]);
+    context.transform(...mark.transform);
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.lineWidth = mark.strokeWidth ?? 0;
+    context.strokeStyle = mark.stroke ?? "transparent";
+    context.fillStyle = mark.fill ?? "transparent";
+    if (mark.type === "text") {
+      context.font = mark.font;
+      context.textAlign = mark.align;
+      context.strokeText(mark.text, mark.x, mark.y);
+      context.fillText(mark.text, mark.x, mark.y);
+    } else {
+      const path = new Path2D(mark.data);
+      context.setLineDash(mark.dashes ?? []);
+      context.fill(path);
+      context.stroke(path);
+    }
+    context.restore();
+  }
+}
+```
+
+- **The order counts:** the first mark is at the bottom. A path is filled before its lines are drawn, and a text after its edge.
+- **For a screen with more pixels,** scale the context before.
+
 ## PIREPs
 
 | Color     | Turbulence                       | Icing                   |

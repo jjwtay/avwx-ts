@@ -1,11 +1,11 @@
 /** Heights and speeds in frames, as the sheet of notations has them. */
 import type { SymbolColors } from "../types.js";
+import { pathOf, type SymbolElement } from "./elements.js";
 import { textAt } from "./text.js";
-import { escaped } from "./xml.js";
 
 /** What an image has, and the width and the height of the grid that it is drawn on. */
 export interface Drawn {
-  readonly content: string;
+  readonly content: readonly SymbolElement[];
   readonly grid: readonly [width: number, height: number];
 }
 
@@ -19,10 +19,10 @@ function frame(
   const colors = { text: lines, halo };
   return {
     content: [
-      `<path d="${path}" fill="${escaped(halo)}" stroke="${escaped(halo)}" stroke-width="4"/>`,
-      `<path d="${path}" stroke="${escaped(lines)}" stroke-width="1.5"/>`,
+      pathOf(path, { fill: halo, stroke: halo, strokeWidth: 4 }),
+      pathOf(path, { stroke: lines, strokeWidth: 1.5 }),
       ...texts.map(([text, y]) => textAt(text, [grid[0] / 2, y], "middle", colors)),
-    ].join(""),
+    ],
     grid,
   };
 }

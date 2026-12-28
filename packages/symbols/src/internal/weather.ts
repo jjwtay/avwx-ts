@@ -1,8 +1,10 @@
 import type { MapSymbol, SymbolColors, WeatherSymbolOptions } from "../types.js";
+import { groupOf, pathOf, type SymbolElement } from "./elements.js";
 import type { Drawing } from "./marks.js";
+import { symbolOf } from "./symbol-of.js";
 import { labelOf, type WeatherCode, weatherCodes } from "./weather-code.js";
 import { drawingOf } from "./weather-drawing.js";
-import { colorKey, escaped, symbolOf } from "./xml.js";
+import { colorKey } from "./xml.js";
 
 /** The width and the height of the grid that weather is drawn on. */
 export const WEATHER_GRID = 16;
@@ -13,13 +15,15 @@ export const SYMBOL_COLORS: SymbolColors = { lines: "#1f2937", halo: "#ffffff" }
 /** Marks what is not at the station, but near it. */
 const PARENTHESES = "M2.5 1Q-0.6 8 2.5 15M13.5 1Q16.6 8 13.5 15";
 
-function paths({ lines = "", filled = "" }: Drawing, { lines: color, halo }: SymbolColors): string {
-  const all = `${lines}${filled}`;
+function paths(
+  { lines = "", filled = "" }: Drawing,
+  { lines: color, halo }: SymbolColors,
+): readonly SymbolElement[] {
   return [
-    `<path d="${all}" stroke="${escaped(halo)}" stroke-width="4"/>`,
-    lines === "" ? "" : `<path d="${lines}" stroke="${escaped(color)}" stroke-width="1.4"/>`,
-    filled === "" ? "" : `<path d="${filled}" fill="${escaped(color)}"/>`,
-  ].join("");
+    pathOf(`${lines}${filled}`, { stroke: halo, strokeWidth: 4 }),
+    ...(lines === "" ? [] : [pathOf(lines, { stroke: color, strokeWidth: 1.4 })]),
+    ...(filled === "" ? [] : [pathOf(filled, { fill: color })]),
+  ];
 }
 
 /** The elements for one group, with the upper left corner of its grid at `x` and `y`. */
@@ -27,12 +31,21 @@ export function weatherAt(
   weather: WeatherCode,
   [x, y]: readonly [number, number],
   colors: SymbolColors,
-): string {
+): SymbolElement {
   const drawing = paths(drawingOf(weather), colors);
   const content = weather.isNear
-    ? `${paths({ lines: PARENTHESES }, colors)}<g transform="translate(2.8 2.8) scale(.65)">${drawing}</g>`
+    ? [
+        ...paths({ lines: PARENTHESES }, colors),
+        groupOf(
+          [
+            ["translate", 2.8, 2.8],
+            ["scale", 0.65, 0.65],
+          ],
+          drawing,
+        ),
+      ]
     : drawing;
-  return `<g transform="translate(${x} ${y})">${content}</g>`;
+  return groupOf([["translate", x, y]], content);
 }
 
 /**
@@ -60,7 +73,7 @@ export function weatherSymbol(
   }
   const all = { ...SYMBOL_COLORS, ...colors };
   return symbolOf({
-    content: codes.map((code, index) => weatherAt(code, [index * WEATHER_GRID, 0], all)).join(""),
+    content: codes.map((code, index) => weatherAt(code, [index * WEATHER_GRID, 0], all)),
     label: codes.map(labelOf).join(", "),
     key: `weather/${JSON.stringify(codes.map(({ code }) => code))}/${size}/${colorKey(colors)}`,
     size,

@@ -1,9 +1,66 @@
 /** Shared public types of @avwx-ts/symbols. */
 
+/**
+ * Turns the coordinates of a mark into pixels of the image, by the six numbers that `transform` of a
+ * canvas takes: `x` becomes `a * x + c * y + e`, and `y` becomes `b * x + d * y + f`.
+ */
+export type MarkTransform = readonly [
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+  f: number,
+];
+
+/** Lines and areas of a symbol. It is filled first, and then its lines are drawn, with round ends and corners. */
+export interface SymbolPath {
+  readonly type: "path";
+  readonly transform: MarkTransform;
+  /** The data of an SVG path, which `Path2D` takes too. */
+  readonly data: string;
+  /** The color of the filling. Without it, it is not filled. */
+  readonly fill?: string;
+  /** The color of the lines. Without it, it has none. */
+  readonly stroke?: string;
+  /** The width of the lines, before `transform`. */
+  readonly strokeWidth?: number;
+  /** The lengths of dashes and gaps, before `transform`. Without it, the lines are solid. */
+  readonly dashes?: readonly number[];
+}
+
+/** A text of a symbol. Its edge is drawn first, with round corners, and then it is filled. */
+export interface SymbolText {
+  readonly type: "text";
+  readonly transform: MarkTransform;
+  readonly text: string;
+  /** The left side, the middle or the right side of the text, by `align`. */
+  readonly x: number;
+  /** The height of the line that the letters stand on. */
+  readonly y: number;
+  readonly align: "left" | "center" | "right";
+  /** As CSS writes it, and as `font` of a canvas takes it. */
+  readonly font: string;
+  /** The color of the letters. Without it, they are not filled. */
+  readonly fill?: string;
+  /** The color of the edge around them. Without it, they have none. */
+  readonly stroke?: string;
+  /** The width of that edge, before `transform`. */
+  readonly strokeWidth: number;
+}
+
+/** A part of a symbol, as plain data. */
+export type SymbolMark = SymbolPath | SymbolText;
+
 /** An image for a place on a map. */
 export interface MapSymbol {
   /** The image, a whole SVG document. */
   readonly svg: string;
+  /**
+   * The same image as plain data, the lowest first, for where SVG cannot be drawn, such as on a canvas
+   * in a web worker.
+   */
+  readonly marks: readonly SymbolMark[];
   /** In pixels. */
   readonly width: number;
   /** In pixels. */

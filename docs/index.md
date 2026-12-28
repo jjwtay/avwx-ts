@@ -26,7 +26,7 @@ features:
     link: /packages/geojson
     linkText: "@avwx-ts/geojson"
   - title: Symbols
-    details: PIREPs, station plots, weather and wind barbs as SVG, and styles for areas, in the conventions of the Aviation Weather Center and of ICAO. For any map.
+    details: PIREPs, station plots, weather and wind barbs as SVG or for a canvas, and styles for areas, in the conventions of the Aviation Weather Center and of ICAO. For any map.
     link: /packages/symbols
     linkText: "@avwx-ts/symbols"
   - title: IWXXM

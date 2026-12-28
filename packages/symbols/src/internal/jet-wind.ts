@@ -1,7 +1,7 @@
 import type { SymbolColors } from "../types.js";
+import { groupOf, pathOf } from "./elements.js";
 import type { Drawn } from "./frames.js";
 import { textAt } from "./text.js";
-import { escaped } from "./xml.js";
 
 const GRID = 120;
 const MIDDLE = GRID / 2;
@@ -64,27 +64,29 @@ export function jetWind(
   const upright = isTurnedOver ? turned - 180 * Math.sign(turned) : turned;
   const isBelow = (side === 1) !== isTurnedOver;
   const ordered = isBelow ? texts : texts.toReversed();
-  const color = escaped(lines);
   const axis = `M${-half - 6} 0H${half + 6}`;
   return {
     content: [
-      `<g transform="rotate(${turned} ${MIDDLE} ${MIDDLE}) translate(${MIDDLE} ${MIDDLE})">`,
-      `<path d="${axis}${path}" stroke="${escaped(halo)}" stroke-width="7"/>`,
-      `<path d="${axis}" stroke="${color}" stroke-width="4"/>`,
-      `<path d="${path}" stroke="${color}" stroke-width="1.5" fill="${color}"/></g>`,
-      ...ordered.map(
-        (text, index) =>
-          `<g transform="rotate(${upright} ${MIDDLE} ${MIDDLE})">${textAt(
-            text,
-            [
-              MIDDLE,
-              MIDDLE + (isBelow ? (TEXTS[index] ?? 0) : -(TEXTS[ordered.length - 1 - index] ?? 0)),
-            ],
-            "middle",
-            { text: lines, halo },
-          )}</g>`,
+      groupOf(
+        [
+          ["rotate", turned, MIDDLE, MIDDLE],
+          ["translate", MIDDLE, MIDDLE],
+        ],
+        [
+          pathOf(`${axis}${path}`, { stroke: halo, strokeWidth: 7 }),
+          pathOf(axis, { stroke: lines, strokeWidth: 4 }),
+          pathOf(path, { stroke: lines, strokeWidth: 1.5, fill: lines }),
+        ],
       ),
-    ].join(""),
+      ...ordered.map((text, index) => {
+        const far = isBelow ? (TEXTS[index] ?? 0) : -(TEXTS[ordered.length - 1 - index] ?? 0);
+        const colors = { text: lines, halo };
+        return groupOf(
+          [["rotate", upright, MIDDLE, MIDDLE]],
+          [textAt(text, [MIDDLE, MIDDLE + far], "middle", colors)],
+        );
+      }),
+    ],
     grid: [GRID, GRID],
   };
 }

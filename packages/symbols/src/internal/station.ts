@@ -1,11 +1,13 @@
 import type { MapSymbol, StationColors, StationSymbolOptions, StationWeather } from "../types.js";
+import { groupOf, pathOf, type SymbolElement } from "./elements.js";
 import { CIRCLE, skyCover } from "./sky.js";
+import { symbolOf } from "./symbol-of.js";
 import { textAt } from "./text.js";
 import { altimeterText, ceilingText, temperatureText, visibilityText } from "./units.js";
 import { SYMBOL_COLORS, WEATHER_GRID, weatherAt } from "./weather.js";
 import { labelOf, weatherCodes } from "./weather-code.js";
 import { WIND_GRID, windAt, windLabel } from "./wind.js";
-import { colorKey, escaped, symbolOf } from "./xml.js";
+import { colorKey } from "./xml.js";
 
 /** The middle of the circle, from the left and from the top. */
 const X = WIND_GRID / 2;
@@ -27,17 +29,19 @@ const COLORS: StationColors = {
 };
 
 /** The circle with the cover of the sky. */
-function circle(weather: StationWeather, colors: StationColors): string {
+function circle(weather: StationWeather, colors: StationColors): SymbolElement {
   const { lines = "", filled = "" } = skyCover(weather);
   const { flightCategory } = weather;
-  const color = escaped(flightCategory === undefined ? colors.lines : colors[flightCategory]);
-  const halo = escaped(colors.halo);
-  return [
-    `<g transform="translate(${X} ${Y})">`,
-    `<path d="${CIRCLE}" stroke="${halo}" stroke-width="5" fill="${halo}"/>`,
-    filled === "" ? "" : `<path d="${filled}" fill="${color}"/>`,
-    `<path d="${CIRCLE}${lines}" stroke="${color}" stroke-width="2"/></g>`,
-  ].join("");
+  const color = flightCategory === undefined ? colors.lines : colors[flightCategory];
+  const { halo } = colors;
+  return groupOf(
+    [["translate", X, Y]],
+    [
+      pathOf(CIRCLE, { stroke: halo, strokeWidth: 5, fill: halo }),
+      ...(filled === "" ? [] : [pathOf(filled, { fill: color })]),
+      pathOf(`${CIRCLE}${lines}`, { stroke: color, strokeWidth: 2 }),
+    ],
+  );
 }
 
 /**
@@ -80,43 +84,49 @@ export function stationSymbol(
     x: number,
     line: number,
     align: "start" | "end",
-  ): string => (value === undefined ? "" : textAt(value, [x, Y + line * LINE], align, all));
+  ): readonly SymbolElement[] =>
+    value === undefined ? [] : [textAt(value, [x, Y + line * LINE], align, all)];
 
   const wind = windAt(weather, [X, Y], all, isSouthern);
   const content = [
-    wind.under,
+    ...wind.under,
     ...shown.map((code, index) =>
       weatherAt(code, [beforeWeather + index * WEATHER_GRID, Y - WEATHER_GRID / 2], all),
     ),
     circle(weather, all),
-    text(
+    ...text(
       temperatureC === undefined ? undefined : temperatureText(temperatureC, units),
       left,
       -1,
       "end",
     ),
-    text(dewpointC === undefined ? undefined : temperatureText(dewpointC, units), left, 1, "end"),
-    text(
+    ...text(
+      dewpointC === undefined ? undefined : temperatureText(dewpointC, units),
+      left,
+      1,
+      "end",
+    ),
+    ...text(
       visibilitySm === undefined ? undefined : visibilityText(weather, units),
       beforeWeather,
       0,
       "end",
     ),
-    text(
+    ...text(
       altimeterInHg === undefined ? undefined : altimeterText(altimeterInHg, units),
       right,
       -1,
       "start",
     ),
-    text(
+    ...text(
       ceilingFtAgl === undefined ? undefined : ceilingText(ceilingFtAgl, units),
       right,
       0,
       "start",
     ),
-    text(stationId, right, 1, "start"),
-    wind.over,
-  ].join("");
+    ...text(stationId, right, 1, "start"),
+    ...wind.over,
+  ];
   const label = [
     stationId,
     weather.flightCategory,

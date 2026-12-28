@@ -1,7 +1,9 @@
 import type { MapSymbol, SymbolColors, WindSymbolOptions, WindWeather } from "../types.js";
+import { pathOf, type Step, type SymbolElement } from "./elements.js";
+import { symbolOf } from "./symbol-of.js";
 import { textAt } from "./text.js";
 import { SYMBOL_COLORS } from "./weather.js";
-import { colorKey, escaped, symbolOf } from "./xml.js";
+import { colorKey } from "./xml.js";
 
 /** The width and the height that a wind barb needs, with its gusts. */
 export const WIND_GRID = 160;
@@ -62,8 +64,8 @@ export function windLabel(wind: WindWeather): string | undefined {
 /** The elements for wind in two parts, so that texts between them hide none of it. */
 interface WindLayers {
   /** The light edge of the lines. */
-  readonly under: string;
-  readonly over: string;
+  readonly under: readonly SymbolElement[];
+  readonly over: readonly SymbolElement[];
 }
 
 /** The elements for wind at a station at `x` and `y`. They are empty when it is not known. */
@@ -74,28 +76,37 @@ export function windAt(
   isSouthern: boolean,
 ): WindLayers {
   if (windLabel(wind) === undefined) {
-    return { under: "", over: "" };
+    return { under: [], over: [] };
   }
   const { windSpeedKt = 0, windDirectionDeg = 0, windIsVariable, windGustKt } = wind;
   const hasDirection = !windIsVariable && windSpeedKt > 0;
   const path = hasDirection ? barbs(windSpeedKt, x, y, isSouthern ? -1 : 1) : ring(x, y);
-  const turned = hasDirection ? ` transform="rotate(${windDirectionDeg} ${x} ${y})"` : "";
-  const dashes = windIsVariable ? ' stroke-dasharray="3 4"' : "";
-  const fill = hasDirection ? ` fill="${escaped(lines)}"` : "";
+  const steps: readonly Step[] = hasDirection ? [["rotate", windDirectionDeg, x, y]] : [];
   const angle = (hasDirection ? windDirectionDeg : 0) * (Math.PI / 180);
   const distance = hasDirection ? GUSTS : 17;
   const gusts =
     windGustKt === undefined
-      ? ""
-      : textAt(
-          `G${windGustKt}`,
-          [x + Math.sin(angle) * distance, y - Math.cos(angle) * distance],
-          "middle",
-          { text: lines, halo },
-        );
+      ? []
+      : [
+          textAt(
+            `G${windGustKt}`,
+            [x + Math.sin(angle) * distance, y - Math.cos(angle) * distance],
+            "middle",
+            { text: lines, halo },
+          ),
+        ];
   return {
-    under: `<path d="${path}"${turned} stroke="${escaped(halo)}" stroke-width="4"/>`,
-    over: `<path d="${path}"${turned} stroke="${escaped(lines)}" stroke-width="1.5"${fill}${dashes}/>${gusts}`,
+    under: [pathOf(path, { steps, stroke: halo, strokeWidth: 4 })],
+    over: [
+      pathOf(path, {
+        steps,
+        stroke: lines,
+        strokeWidth: 1.5,
+        ...(hasDirection && { fill: lines }),
+        ...(windIsVariable && { dashes: [3, 4] }),
+      }),
+      ...gusts,
+    ],
   };
 }
 
@@ -129,7 +140,7 @@ export function windBarb(
     isSouthern,
   );
   return symbolOf({
-    content: `${under}${over}`,
+    content: [...under, ...over],
     label,
     key: `wind/${label}/${isSouthern ? "south" : "north"}/${size}/${colorKey(colors)}`,
     size,

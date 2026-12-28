@@ -1,13 +1,15 @@
 import type { IcaoSymbolOptions, IcaoWeather, MapSymbol, SymbolColors } from "../types.js";
 import { altitudeText } from "./altitudes.js";
 import { chartGlyph, VOLCANO_FOOT } from "./chart-glyphs.js";
+import { groupOf, pathOf, type Step } from "./elements.js";
 import { boxed, type Drawn, inDiamond, pointed } from "./frames.js";
 import { GRID } from "./glyph.js";
 import { icaoLabel } from "./icao-areas.js";
 import { jetWind } from "./jet-wind.js";
+import { symbolOf } from "./symbol-of.js";
 import { SYMBOL_COLORS } from "./weather.js";
 import { windLabel } from "./wind.js";
-import { colorKey, escaped, symbolOf } from "./xml.js";
+import { colorKey } from "./xml.js";
 
 /** A drawing, and what its label says before the heights. */
 interface Symbol extends Drawn {
@@ -55,14 +57,21 @@ function ofGlyph(
     return undefined;
   }
   const { lines = "", filled = "" } = glyph;
-  const mirror =
-    isSouthern && hazard === "TC" ? ` transform="translate(${GRID} 0) scale(-1 1)"` : "";
+  const mirror: readonly Step[] =
+    isSouthern && hazard === "TC"
+      ? [
+          ["translate", GRID, 0],
+          ["scale", -1, 1],
+        ]
+      : [];
   return {
     content: [
-      `<g${mirror}><path d="${lines}" stroke="${escaped(halo)}" stroke-width="6"/>`,
-      filled === "" ? "" : `<path d="${filled}" fill="${escaped(color)}"/>`,
-      `<path d="${lines}" stroke="${escaped(color)}" stroke-width="2.2"/></g>`,
-    ].join(""),
+      groupOf(mirror, [
+        pathOf(lines, { stroke: halo, strokeWidth: 6 }),
+        ...(filled === "" ? [] : [pathOf(filled, { fill: color })]),
+        pathOf(lines, { stroke: color, strokeWidth: 2.2 }),
+      ]),
+    ],
     grid: [GRID, GRID],
   };
 }

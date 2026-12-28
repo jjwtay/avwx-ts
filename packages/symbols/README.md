@@ -42,7 +42,7 @@ import type { MapSymbol } from "@avwx-ts/symbols";
 
 /** Draws `symbol` with its anchor at `x` and `y`. */
 function draw(
-  context: OffscreenCanvasRenderingContext2D,
+  context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
   { marks, anchor }: MapSymbol,
   x: number,
   y: number,

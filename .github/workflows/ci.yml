@@ -24,4 +24,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # After `npm ci`, which removes `node_modules`. The script still checks the hash of each schema.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/avwx-ts-schemas
+          key: schemas-${{ hashFiles('scripts/generate/downloaded-schemas.ts') }}
       - run: npm run check

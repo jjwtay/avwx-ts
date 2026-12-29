@@ -8,13 +8,20 @@ import { nav, sidebar } from "./navigation.ts";
 /** The site is served from `https://<owner>.github.io/avwx-ts/`; set DOCS_BASE to serve it elsewhere. */
 const base = process.env["DOCS_BASE"] ?? "/avwx-ts/";
 
+/** The published site. Link previews need the absolute URL of their image. */
+const SITE = "https://jjwtay.github.io/avwx-ts/";
+
 export default defineConfig({
   title: "avwx-ts",
   titleTemplate: ":title · avwx-ts",
   description:
     "Aviation weather for TypeScript: parsers, GeoJSON and map symbols for METAR, TAF, PIREP, SIGMET and more.",
   base,
-  head: [["link", { rel: "icon", type: "image/svg+xml", href: `${base}logo.svg` }]],
+  head: [
+    ["link", { rel: "icon", type: "image/svg+xml", href: `${base}logo.svg` }],
+    ["meta", { property: "og:image", content: `${SITE}social.png` }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
+  ],
   cleanUrls: true,
   // The gallery draws with the sources of the packages, so it needs no build.
   vite: {

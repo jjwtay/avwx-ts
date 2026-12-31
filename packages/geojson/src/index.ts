@@ -28,6 +28,9 @@ export type {
   ToGeoJsonReport,
   TropicalCycloneAdvisoryProperties,
   VolcanicAshAdvisoryProperties,
+  VolcanicAshConcentrationProperties,
+  VolcanicFeature,
+  VolcanoObservatoryNoticeProperties,
   Wind,
   WindShear,
 } from "./types.js";

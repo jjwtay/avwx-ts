@@ -60,7 +60,7 @@ function geometryOf({ area, geometry_type }: GAIRMET): GairmetGeometry | undefin
   const [first] = area;
   return geometry_type === "LINE" && first !== undefined
     ? lineOf(positionsOf(first))
-    : polygonOf(area.map(positionsOf));
+    : polygonOf(area.map((points) => [positionsOf(points)]));
 }
 
 /**

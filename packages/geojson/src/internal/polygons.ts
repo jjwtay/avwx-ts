@@ -1,4 +1,4 @@
-/** Areas as RFC 7946 wants them: closed, counterclockwise, and split at the antimeridian. */
+/** Areas as RFC 7946 wants them: closed, counterclockwise around clockwise holes, and split at the antimeridian. */
 import type { MultiPolygon, Polygon, Position } from "geojson";
 
 import { crossing } from "./crossing.js";
@@ -78,25 +78,58 @@ function withPole(ring: readonly Position[]): readonly Position[] {
   return [...ring, [end, firstY], [end, pole], [firstX, pole]];
 }
 
-/** The rings of one area: more than one when it crosses the antimeridian, none when it has no area. */
-function parts(positions: readonly Position[]): readonly Position[][] {
-  const ring = open(withPole(unwrapped(spread(open(positions)))));
+/** The edge of an area, and then those of the holes in it, as they were given. */
+export type Rings = readonly (readonly Position[])[];
+
+/** An open ring whose longitudes do not jump, with the pole that it goes around. */
+const straightened = (positions: readonly Position[]): readonly Position[] =>
+  open(withPole(unwrapped(spread(open(positions)))));
+
+const shifted = (ring: readonly Position[], turns: number): readonly Position[] =>
+  ring.map(([x = 0, y = 0]) => [x + turns * TURN, y]);
+
+/** The longitude between the most western and the most eastern position. */
+function middleOf(ring: readonly Position[]): number {
+  const longitudes = ring.map(([x = 0]) => x);
+  return (Math.min(...longitudes) + Math.max(...longitudes)) / 2;
+}
+
+/** `hole` in the turn that `edge` is in, which it is never more than half a turn away from. */
+const besides = (hole: readonly Position[], edge: readonly Position[]): readonly Position[] =>
+  shifted(hole, Math.round((middleOf(edge) - middleOf(hole)) / TURN));
+
+/** The part of `ring` that is in `turn`, with longitudes from -180 to 180, or `undefined` without one. */
+function partIn(ring: readonly Position[], turn: number): Position[] | undefined {
+  const middle = turn * TURN;
+  const part = clipped(clipped(ring, middle - TURN / 2, 1), middle + TURN / 2, -1);
+  return closed(part.map(([x = 0, y = 0]) => [x - middle, y]));
+}
+
+/** The part of `hole` that is in `turn`. It goes clockwise, as RFC 7946 wants it. */
+function holeIn(hole: readonly Position[], turn: number): readonly Position[][] {
+  const part = partIn(hole, turn);
+  return part === undefined ? [] : [part.toReversed()];
+}
+
+/**
+ * The polygons of one area: more than one when it crosses the antimeridian, none when it has no area.
+ * Each has the holes that are in it, and a hole that crosses the antimeridian is cut there.
+ */
+function parts([edge = [], ...holes]: Rings): readonly Position[][][] {
+  const ring = straightened(edge);
   if (ring.length < 3) {
     return [];
   }
+  const inner = holes.map((hole) => besides(straightened(hole), ring));
   return turnsOf(ring).flatMap((turn) => {
-    const shift = turn * TURN;
-    const part = clipped(clipped(ring, shift - TURN / 2, 1), shift + TURN / 2, -1);
-    const moved = closed(part.map(([x = 0, y = 0]) => [x - shift, y]));
-    return moved === undefined ? [] : [moved];
+    const part = partIn(ring, turn);
+    return part === undefined ? [] : [[part, ...inner.flatMap((hole) => holeIn(hole, turn))]];
   });
 }
 
-/** The geometry of areas without holes, or `undefined` when none of them has an area. */
-export function polygonOf(
-  areas: readonly (readonly Position[])[],
-): Polygon | MultiPolygon | undefined {
-  const [first, ...others] = areas.flatMap(parts).map((ring) => [ring]);
+/** The geometry of areas, or `undefined` when none of them has an area. */
+export function polygonOf(areas: readonly Rings[]): Polygon | MultiPolygon | undefined {
+  const [first, ...others] = areas.flatMap(parts);
   if (first === undefined) {
     return undefined;
   }

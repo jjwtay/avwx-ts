@@ -9,3 +9,5 @@ export { spaceWeatherAdvisoriesToGeoJson } from "./internal/iwxxm/space-weather-
 export { tafsToGeoJson } from "./internal/iwxxm/tafs.js";
 export { tropicalCycloneAdvisoriesToGeoJson } from "./internal/iwxxm/tropical-cyclone-advisories.js";
 export { volcanicAshAdvisoriesToGeoJson } from "./internal/iwxxm/volcanic-ash-advisories.js";
+export { volcanicAshConcentrationsToGeoJson } from "./internal/iwxxm/volcanic-ash-concentrations.js";
+export { volcanoObservatoryNoticesToGeoJson } from "./internal/iwxxm/volcano-observatory-notices.js";

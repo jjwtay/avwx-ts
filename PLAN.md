@@ -126,7 +126,12 @@ A check against the live cache files is a command of its own, `npm run check:liv
 - **Areas around the earth or a pole** are in the examples of WMO for space weather, and so is half of the earth for the side of the day. A center of `9999 9999` is left out and reported.
 - **Splines go through all of their positions,** and the directions of their ends are not used, since the example of WMO has placeholders for them.
 - **The significant weather forecast was only tried with the example of WMO.** Real ones need an account for SADIS or WIFS, and the test data of the Met Office could not be downloaded.
-- **Not converted to GeoJSON:** the notices of volcano observatories, the information on concentrations of ash, and the trends of a METAR.
+- **Notices of volcano observatories and concentrations of ash were only tried with the examples of WMO,** too. Looked for on December 31, 2026: the centers in London and Toulouse want a registration, the notices of the United States are public as text only, and the folder for their IWXXM refuses access.
+  - A notice has no place for its ash cloud, only a height, so the volcano has it. The schema has `ElevatedLevel` for it.
+  - The areas of ash are in each other, by the flyer of ICAO of March 30, 2026: each is where there is at least so much. The example of WMO has the highest first, which a map would hide under the others, so they are sorted.
+- **Holes in areas are kept.** They were filled and reported before, but a hole in an area of ash has less than 0.2 mg/m³, by the same flyer. One that crosses the antimeridian is cut there, so that it touches the edge of both parts.
+- **`symbols` has no colors for concentrations of ash,** since ICAO has none: the flyer says that its colors are only for contrast.
+- **Not converted to GeoJSON:** the trends of a METAR.
 
 ## Order
 

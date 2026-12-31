@@ -249,6 +249,79 @@ export interface VolcanicAshAdvisoryProperties extends Advisory {
   readonly elevationFt?: number;
 }
 
+/** What the features of a notice of a volcano observatory and of concentrations of ash have. */
+export interface VolcanicFeature {
+  /** `VOLCANO` for the point of the volcano, and `VA` for an area of ash. */
+  readonly hazard: "VA" | "VOLCANO";
+  /** The observatory or the center that issued it. */
+  readonly centerId?: string;
+  readonly centerName?: string;
+  readonly issuedAt?: string;
+  /** The moment that the feature is for. */
+  readonly validAt?: string;
+  readonly remarks?: string;
+  /** The name of the volcano. */
+  readonly qualifier?: string;
+  /** The number of the volcano in the list of IAVCEI, such as `300130`. */
+  readonly volcanoNumber?: string;
+  /** The height of the volcano. */
+  readonly elevationFt?: number;
+  /** How high the ash over the volcano goes. An area of ash has `topFtMsl` instead. */
+  readonly ashTopFtMsl?: number;
+  /** Whether it is ash that had fallen, and that the wind lifts again. */
+  readonly isResuspended?: true;
+  readonly baseFtMsl?: number;
+  /** The top of an area of ash. For ash that the wind lifts again it can be the mean height. */
+  readonly topFtMsl?: number;
+}
+
+/**
+ * The properties of a notice of a volcano observatory (VONA). Its geometry is a point for the volcano, or
+ * an area for ash that the wind lifts again.
+ */
+export interface VolcanoObservatoryNoticeProperties extends VolcanicFeature {
+  readonly product: "volcano-observatory-notice";
+  /** Such as `2026/7`. */
+  readonly noticeNumber?: string;
+  /** The state, or the region. */
+  readonly region?: string;
+  /** The aviation color code: `GREEN`, `YELLOW`, `ORANGE`, `RED` or `UNASSIGNED`. */
+  readonly colorCode?: string;
+  /** The color code before this notice. */
+  readonly previousColorCode?: string;
+  /** `DECREASED_ACTIVITY`, `HEIGHTENED_UNREST`, `ERUPTION_ONGOING` or `ERUPTION_OCCURRED`. */
+  readonly activity?: string;
+  readonly eruptionFrom?: string;
+  readonly eruptionTo?: string;
+  /** When the volcano last emitted ash. */
+  readonly lastAshAt?: string;
+  /** Who or what measured `ashTopFtMsl`, such as `RADAR`. */
+  readonly ashHeightSource?: string;
+  /** Where the ash moves to: a point of the compass such as `SW`, `VERTICAL`, or `OBSCURED`. */
+  readonly ashMovementDirection?: string;
+  /** How to reach the observatory. */
+  readonly contact?: string;
+  /** When the next notice comes, as text. */
+  readonly nextNotice?: string;
+}
+
+/**
+ * The properties of quantitative information on concentrations of volcanic ash (QVA). Its geometry is an
+ * area, or a point for the volcano.
+ */
+export interface VolcanicAshConcentrationProperties extends VolcanicFeature {
+  readonly product: "volcanic-ash-concentration";
+  /**
+   * How much ash there is at least, in milligrams per cubic meter: 0.2, 2, 5 or 10. An area with a higher
+   * value is in those with lower ones.
+   */
+  readonly minConcentrationMgM3?: number;
+  /** The moment that the calculation starts from. */
+  readonly baseTime?: string;
+  /** Whether it is expected, and not observed. */
+  readonly isForecast?: true;
+}
+
 /**
  * The properties of an advisory for a tropical cyclone. Its geometry is a point for the center, or an
  * area for the cumulonimbus around it.

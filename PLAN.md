@@ -79,7 +79,7 @@ A check against the live cache files is a command of its own, `npm run check:liv
 - **Areas follow RFC 7946:** closed, counterclockwise, and split where they cross the antimeridian, which SIGMETs of the Pacific do.
 - A freezing level is a line, not an area.
 - **What AWC writes for something unknown is left out.** That is -99.99 for both coordinates and 9999 for an elevation, of 4 stations in 100, and an altitude of 0 in a PIREP, which is for `FLDURD`, `FLDURC` and `FLUNKN`. A report without a position has no feature, and is reported.
-- **The flight category is calculated,** and not taken from AWC, so that it means the same for TAFs and IWXXM. It was that of AWC for all 5,076 METARs, also where AWC gives none.
+- **The flight category is calculated,** and not taken from AWC, so that it means the same for TAFs and IWXXM. It was that of AWC for all 5,076 METARs, also where AWC gives none. One on December 31, 2026 differs: AWC does not count a vertical visibility of 0, so that `2200 -SN VV000` is `IFR` there, and `LIFR` here.
 
 ## Calculations
 

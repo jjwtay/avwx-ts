@@ -30,7 +30,6 @@ import {
 import type {
   GairmetProperties,
   SigmetProperties,
-  MetarProperties,
   PirepProperties,
   SurfaceWeather,
   ToGeoJsonOptions,
@@ -52,6 +51,7 @@ import { badFeatures } from "./check-live/geojson-problems.ts";
 import { iwxxmProblems } from "./check-live/iwxxm.ts";
 import { leftOut } from "./check-live/left-out.ts";
 import { notRead } from "./check-live/not-read.ts";
+import { otherCategories } from "./check-live/other-categories.ts";
 
 const TIMEOUT_MS = 30_000;
 
@@ -110,27 +110,6 @@ async function problemsOf<T extends { readonly data: object }>(
       collection.features.map(({ properties }) => properties),
     ),
   ].map((problem) => `${product}: ${problem}`);
-}
-
-/** The METARs whose flight category is not that of AWC. */
-function otherCategories(
-  { data }: ReturnType<typeof parseMetars>,
-  properties: readonly unknown[],
-): readonly string[] {
-  // By their text, since METARs without a position have no feature.
-  const categories = new Map(
-    properties.map((one) => {
-      const { rawText, flightCategory = "" } = one as MetarProperties;
-      return [rawText, flightCategory];
-    }),
-  );
-  const others = (data.METAR ?? []).filter(({ raw_text, flight_category = "" }) => {
-    const category = categories.get(raw_text);
-    return category !== undefined && category !== flight_category;
-  });
-  return others.length === 0
-    ? []
-    : [`${others.length} have another flight category, such as ${others[0]?.raw_text}`];
 }
 
 /** The codes for weather and clouds of METARs and TAFs that have no symbol. */

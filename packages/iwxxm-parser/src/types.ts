@@ -8,7 +8,7 @@ export interface ParseOptions {
    * and reads on. `"throw"` throws an `XmlDataError` at the first error, and the whole document is lost.
    *
    * With `"report"`, a value that cannot be read is left out, and so is a report without something
-   * that it needs. With either, an element that the types do not have is left out, and a document that is
+   * that it needs, or one of another version of IWXXM in a bulletin. With either, an element that the types do not have is left out, and a document that is
    * not XML, or is another one, throws.
    *
    * @defaultValue `"report"`

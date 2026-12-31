@@ -4,3 +4,6 @@ export const COLLECT = "http://def.wmo.int/collect/2014";
 export const GML = "http://www.opengis.net/gml/3.2";
 export const IWXXM = "http://icao.int/iwxxm/2025-2";
 export const XSI = "http://www.w3.org/2001/XMLSchema-instance";
+
+/** Whether an element with `name`, as `{namespace-uri}name`, is of IWXXM, in whatever version. */
+export const isOfAnyVersion = (name: string): boolean => name.startsWith("{http://icao.int/iwxxm/");

@@ -54,7 +54,14 @@ parseIwxxm(xml, saxAdapter, {
 });
 ```
 
-With `errors: "throw"`, a value that does not fit throws an `XmlDataError` instead. A document of another version of IWXXM always throws.
+With `errors: "throw"`, a value that does not fit throws an `XmlDataError` instead.
+
+**Only IWXXM 2025-2 is read,** and many services still send older versions. A report of another version that is the whole document always throws. In a bulletin it is left out, like all that cannot be read, so that `reports` can be empty. `onReport` is told which version it has:
+
+```text
+/MeteorologicalBulletin/meteorologicalInformation[0]
+expected a report of <http://icao.int/iwxxm/2025-2>, got <{http://icao.int/iwxxm/3.0}VolcanicAshAdvisory>
+```
 
 ## The raw text
 

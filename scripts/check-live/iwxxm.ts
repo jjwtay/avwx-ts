@@ -13,11 +13,12 @@ import { parseMetars } from "@avwx-ts/awc-parser/metar";
 import { parseTafs } from "@avwx-ts/awc-parser/taf";
 import * as awc from "@avwx-ts/geojson/awc";
 import * as iwxxm from "@avwx-ts/geojson/iwxxm";
-import type { MetarProperties, TafProperties } from "@avwx-ts/geojson";
+import type { MetarProperties, TafProperties, ToGeoJsonReport } from "@avwx-ts/geojson";
 import { saxAdapter } from "@xmlez/adapter-sax";
 import type { FeatureCollection, Geometry, Point } from "geojson";
 
 import { badFeatures } from "./geojson-problems.ts";
+import { leftOut, NOT_IN_TEXT } from "./left-out.ts";
 
 const API = "https://aviationweather.gov/api/data";
 const TIMEOUT_MS = 30_000;
@@ -60,13 +61,17 @@ function read(xml: string): { document: IwxxmDocument; problems: readonly string
     },
     saxAdapter,
   );
-  if (
-    !isDeepStrictEqual(
-      parseIwxxm(written, saxAdapter, { repairs: false }).reports,
-      document.reports,
-    )
-  ) {
+  // The raw text is in a comment, which is not written.
+  const again = parseIwxxm(written, saxAdapter, { repairs: false }).reports.map((report, index) => {
+    const rawText = document.reports[index]?.rawText;
+    return rawText === undefined ? report : { ...report, rawText };
+  });
+  if (!isDeepStrictEqual(again, document.reports)) {
     problems.add("is not the same after writing it");
+  }
+  const texts = document.reports.filter(({ rawText }) => rawText !== undefined).length;
+  if (texts !== document.reports.length) {
+    problems.add(`${document.reports.length - texts} of ${sent} reports have no raw text`);
   }
   return { document, problems: [...problems] };
 }
@@ -118,11 +123,8 @@ export async function iwxxmProblems(): Promise<readonly string[]> {
   const [metars, tafs, ...sigmets] = [metarIwxxm, tafIwxxm, international, domestic].map((xml) =>
     read(xml ?? ""),
   );
-  const left: string[] = [];
-  const options = {
-    onReport: ({ path, message }: { path: string; message: string }) =>
-      left.push(`${path} ${message}`),
-  };
+  const left: ToGeoJsonReport[] = [];
+  const options = { onReport: (report: ToGeoJsonReport) => left.push(report) };
   const metarFeatures = iwxxm.metarsToGeoJson(metars?.document ?? { reports: [] }, options);
   const tafFeatures = iwxxm.tafsToGeoJson(tafs?.document ?? { reports: [] }, options);
   const areas = sigmets.map(({ document }) => iwxxm.sigmetsToGeoJson(document, options));
@@ -134,18 +136,26 @@ export async function iwxxmProblems(): Promise<readonly string[]> {
   console.log(
     `iwxxm: ${metarFeatures.features.length} features of METARs, ${tafFeatures.features.length} of TAFs, ${areas.map(({ features }) => features.length).join(" and ")} of SIGMETs`,
   );
+  // How much of it is too much is checked in the files with all reports.
+  const inOtherWords = left.filter(({ message }) => message.startsWith(NOT_IN_TEXT));
+  for (const note of leftOut(inOtherWords, Infinity).notes) {
+    console.log(`iwxxm: ${note}`);
+  }
   return [
     ...[metars, tafs, ...sigmets].flatMap((one) => one?.problems ?? []),
     ...collections
       .flatMap((collection) => badFeatures(collection))
       .slice(0, 5)
       .map((bad) => `not good GeoJSON: ${JSON.stringify(bad)}`),
-    ...left.slice(0, 10),
+    ...left
+      .filter((report) => !inOtherWords.includes(report))
+      .slice(0, 10)
+      .map(({ path, message }) => `${path} ${message}`),
     ...differences(
       awc.metarsToGeoJson(parseMetars(metarXml ?? "", saxAdapter)),
       metarFeatures,
       ({ stationId, observedAt }) => `${stationId} ${observedAt}`,
-      ["windDirectionDeg", "windIsVariable", "windSpeedKt", "temperatureC", "weather"],
+      ["windDirectionDeg", "windIsVariable", "windSpeedKt", "temperatureC", "weather", "rawText"],
     ),
     ...differences(
       awc.tafsToGeoJson(parseTafs(tafXml ?? "", saxAdapter)),
@@ -153,7 +163,7 @@ export async function iwxxmProblems(): Promise<readonly string[]> {
       // AWC gives neither which probability it is, nor two changes of a kind in another order.
       ({ stationId, issuedAt, validFrom, validTo, change = "" }) =>
         `${stationId} ${issuedAt} ${validFrom} ${validTo} ${change}`,
-      ["visibilitySm"],
+      ["visibilitySm", "weather", "rawText"],
     ),
   ].map((problem) => `iwxxm: ${problem}`);
 }

@@ -10,7 +10,7 @@ import { celsiusOf, inchesOfMercuryOf } from "./quantities.js";
 import { surfaceWeather } from "./surface-weather.js";
 import { reportsOf } from "./links.js";
 
-function conditionsOf(metar: METAR | SPECI, report: Report) {
+function conditionsOf(metar: METAR | SPECI, text: string | undefined, report: Report) {
   const observation = given(metar.observation)?.MeteorologicalAerodromeObservation;
   if (observation === undefined) {
     return {};
@@ -27,6 +27,7 @@ function conditionsOf(metar: METAR | SPECI, report: Report) {
         sky: given(observation.cloud)?.AerodromeCloud,
         cloud: observation.cloud,
       },
+      text,
       report,
     ),
     altimeterInHg: inchesOfMercuryOf(observation.qnh, report),
@@ -66,8 +67,9 @@ export function metarsToGeoJson(
       stationId,
       observedAt: metar.observationTime?.TimeInstant?.timePosition?.value,
       reportType: metar.kind,
-      ...conditionsOf(metar, report),
+      ...conditionsOf(metar, metar.rawText, report),
       elevationM,
+      rawText: metar.rawText,
     });
     return featuresOf(point, properties, report);
   });

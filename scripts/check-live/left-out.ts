@@ -3,6 +3,9 @@ import type { ToGeoJsonReport } from "@avwx-ts/geojson";
 
 const SHOWN = 10;
 
+/** How a report of weather that AWC found in another word begins. */
+export const NOT_IN_TEXT = "has weather that is not in its text";
+
 /** What is expected, how it is said for several, and in which part of the reports it is at most. */
 const EXPECTED = [
   // AWC does not know the position of some stations: of 4 in 100 on December 26, 2026.
@@ -10,7 +13,7 @@ const EXPECTED = [
   // AWC finds codes in other words: in 6 of 2,906 TAFs on December 31, 2026. If it is much more, then
   // weather that the text does have may be left out.
   {
-    message: "has weather that is not in its text",
+    message: NOT_IN_TEXT,
     summary: "have weather that is not in their text",
     most: 0.01,
   },

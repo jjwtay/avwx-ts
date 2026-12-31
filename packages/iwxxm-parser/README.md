@@ -56,6 +56,15 @@ parseIwxxm(xml, saxAdapter, {
 
 With `errors: "throw"`, a value that does not fit throws an `XmlDataError` instead. A document of another version of IWXXM always throws.
 
-The raw text of a report is not there: IWXXM has no element for it, and AWC writes it in a comment.
+## The raw text
+
+IWXXM has no element for the text that a report was made from, but AWC writes it in a comment. `parseIwxxm` gives it as `rawText` of the report:
+
+```ts
+const [report] = parseIwxxm(xml, saxAdapter).reports;
+report.rawText; // "METAR KJFK 262251Z 23014KT 10SM FEW120 SCT200 BKN250 07/M03 A3033"
+```
+
+It is not there for a document without such comments, and for none of its reports when one of them could not be read, since a text could then be that of another report. The functions of `/elements` do not read it, and the build functions do not write it.
 
 The schemas have terms of their own: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

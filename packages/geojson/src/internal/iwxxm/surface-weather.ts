@@ -3,7 +3,8 @@ import { ceilingFtAgl, flightCategory } from "@avwx-ts/derive";
 
 import type { Clouds, SurfaceWeather, Wind } from "../../types.js";
 import type { Report } from "../collection.js";
-import { defined, some } from "../defined.js";
+import { defined, filled, some } from "../defined.js";
+import { weatherInText } from "../weather-in-text.js";
 import { codeOf, given, reasonOf } from "./given.js";
 import { degreesOf, feetOf, knotsOf, type Quantity, statuteMilesOf } from "./quantities.js";
 
@@ -96,8 +97,15 @@ export function weatherOf(weather: readonly object[] | undefined): string | unde
   return some(codes)?.join(" ");
 }
 
-/** The properties for the weather near the ground. */
-export function surfaceWeather(weather: Weather, report: Report): SurfaceWeather {
+/**
+ * The properties for the weather near the ground. `text` is the raw text of the report, when it is
+ * known, and `report` is told of weather that is not in it.
+ */
+export function surfaceWeather(
+  weather: Weather,
+  text: string | undefined,
+  report: Report,
+): SurfaceWeather {
   const { isCavok, visibility, visibilityOperator } = weather;
   const verticalVisibilityFt = feetOf(weather.sky?.verticalVisibility, report);
   const conditions = defined({
@@ -112,6 +120,6 @@ export function surfaceWeather(weather: Weather, report: Report): SurfaceWeather
     visibilityIsMore:
       isCavok === true || visibilityOperator === "ABOVE" ? (true as const) : undefined,
     ...windOf(weather.wind, report),
-    weather: weatherOf(weather.weather),
+    weather: filled(weatherInText(weatherOf(weather.weather), text, report)),
   });
 }

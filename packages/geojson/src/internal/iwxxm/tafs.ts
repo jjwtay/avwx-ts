@@ -65,6 +65,7 @@ function propertiesOf(
   { forecast, period }: Forecast,
   all: readonly Forecast[],
   taf: TAF,
+  text: string | undefined,
   report: Report,
 ) {
   const indicator = forecast.changeIndicator;
@@ -87,6 +88,7 @@ function propertiesOf(
         sky: forecast.cloud?.AerodromeCloudForecast,
         cloud: forecast.cloud,
       },
+      text,
       report,
     ),
   };
@@ -123,11 +125,12 @@ export function tafsToGeoJson(
       tafValidFrom: from,
       tafValidTo: to,
       elevationM,
+      rawText: taf.rawText,
     });
     return forecasts.flatMap((forecast) =>
       featuresOf(
         point,
-        defined({ ...ofTaf, ...propertiesOf(forecast, forecasts, taf, report) }),
+        defined({ ...ofTaf, ...propertiesOf(forecast, forecasts, taf, taf.rawText, report) }),
         report,
       ),
     );

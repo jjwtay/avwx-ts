@@ -20,6 +20,7 @@ import {
 import type { ParseOptions } from "../types.js";
 import { COLLECT, IWXXM } from "./namespaces.js";
 import { parsedAdapter } from "./parsed-adapter.js";
+import { withRawTexts } from "./raw-texts.js";
 import { repairingAdapter } from "./repairing-adapter.js";
 import { rootName } from "./root-name.js";
 
@@ -46,6 +47,8 @@ const PARSER_BY_ROOT: ReadonlyMap<string, Parse> = new Map(
   Object.entries(PARSERS).map(([kind, parse]) => [`{${IWXXM}}${kind}`, parse]),
 );
 
+const KINDS = Object.keys(PARSERS);
+
 const isReport = (feature: { readonly kind: string }): feature is IwxxmReport =>
   Object.hasOwn(PARSERS, feature.kind);
 
@@ -67,7 +70,8 @@ function readOptions({ errors = "report", onReport }: ParseOptions): XmlReadOpti
  * @param xml - The document.
  * @param adapter - Parses the XML, such as `saxAdapter` from `@xmlez/adapter-sax`.
  * @param options - What happens with content that cannot be read; see {@link ParseOptions}.
- * @returns The reports, and the identifier of the bulletin.
+ * @returns The reports, and the identifier of the bulletin. Those of the Aviation Weather Center have
+ * their raw text, unless one of the reports could not be read. The build functions do not write it.
  * @throws `XmlDataError` from `@xmlez/adapter` when it is another document or another version of IWXXM,
  * and with `errors: "throw"` also when content does not fit the types; and what the adapter throws when
  * `xml` is not well-formed.
@@ -91,13 +95,13 @@ export function parseIwxxm(
   const root = rootName(document[0]);
   const parse = PARSER_BY_ROOT.get(root);
   if (parse !== undefined) {
-    return { reports: [parse(xml, parsed, readOptions(options))] };
+    return { reports: withRawTexts([parse(xml, parsed, readOptions(options))], xml, KINDS) };
   }
   if (root !== `{${COLLECT}}MeteorologicalBulletin`) {
     throw new XmlDataError("/", `expected a bulletin or a report of <${IWXXM}>, got <${root}>`);
   }
   const bulletin = parseMeteorologicalBulletin(xml, parsed, readOptions(options));
-  const reports = bulletin.meteorologicalInformation.flatMap(
+  const features = bulletin.meteorologicalInformation.flatMap(
     ({ AbstractFeature: feature }, index): IwxxmReport[] => {
       if (isReport(feature)) {
         return [feature];
@@ -111,6 +115,7 @@ export function parseIwxxm(
       return [];
     },
   );
+  const reports = withRawTexts(features, xml, KINDS);
   const { bulletinIdentifier } = bulletin;
   return bulletinIdentifier === "" ? { reports } : { bulletinIdentifier, reports };
 }

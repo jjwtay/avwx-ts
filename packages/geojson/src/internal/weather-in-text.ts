@@ -2,7 +2,7 @@
  * AWC also finds codes for weather inside of other words of a report: hail (`GR`) in `GRID29013KT`, or
  * sand (`SA`) in the name `LBSA`. So a code is left out when no group for weather in the text has it.
  */
-import type { Report } from "../collection.js";
+import type { Report } from "./collection.js";
 
 const KINDS = "DZ|RA|SN|SG|IC|PL|PE|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS";
 const CODES = `MI|BC|PR|DR|BL|SH|TS|FZ|${KINDS}`;
@@ -54,6 +54,6 @@ export function weatherInText(
   if (missing.size === 0) {
     return weather;
   }
-  report(`has weather that is not in its text, ${[...missing].join(" ")}`, ".wx_string");
+  report(`has weather that is not in its text, ${[...missing].join(" ")}`);
   return groups.join(" ");
 }

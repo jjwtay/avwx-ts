@@ -43,6 +43,7 @@ export function airmetsToGeoJson(
         windSpeedKt: knotsOf(condition.surfaceWindSpeed, report),
         visibilitySm: statuteMilesOf(condition.surfaceVisibility, report),
         weather: weatherOf(condition.surfaceVisibilityCause),
+        rawText: airmet.rawText,
       });
       return featuresOf(areaOf(condition.geometry, report), properties, report);
     });

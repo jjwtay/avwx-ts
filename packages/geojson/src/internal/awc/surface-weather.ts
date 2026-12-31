@@ -3,7 +3,7 @@ import { ceilingFtAgl, flightCategory } from "@avwx-ts/derive";
 import type { SurfaceWeather } from "../../types.js";
 import type { Report } from "../collection.js";
 import { defined, filled, some } from "../defined.js";
-import { weatherInText } from "./weather-in-text.js";
+import { weatherInText } from "../weather-in-text.js";
 
 /** What METARs and the periods of TAFs have in common in the documents of AWC. */
 interface Weather {
@@ -59,6 +59,8 @@ export function surfaceWeather(
     windSpeedKt: weather.wind_speed_kt,
     windGustKt: weather.wind_gust_kt,
     altimeterInHg: weather.altim_in_hg,
-    weather: filled(weatherInText(weather.wx_string, text, report)),
+    weather: filled(
+      weatherInText(weather.wx_string, text, (message) => report(message, ".wx_string")),
+    ),
   });
 }

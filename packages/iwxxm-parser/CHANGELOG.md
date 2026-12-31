@@ -1,5 +1,12 @@
 # @avwx-ts/iwxxm-parser
 
+## 0.5.0
+
+### Patch Changes
+
+- ae5b97d: `parseIwxxm` says which version of IWXXM a report in a bulletin has when it cannot read it. `onReport`, or the error with `errors: "throw"`, only had `missing required value` before.
+- @avwx-ts/iwxxm@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

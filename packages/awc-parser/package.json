@@ -1,6 +1,6 @@
 {
   "name": "@avwx-ts/awc-parser",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Parse and build the XML of the Aviation Weather Center as typed objects: METAR, TAF, PIREP, SIGMET, G-AIRMET and stations.",
   "keywords": [
     "aviation",
@@ -74,7 +74,7 @@
     "postpack": "node ../../scripts/source-condition.ts restore"
   },
   "dependencies": {
-    "@avwx-ts/awc": "0.4.0",
+    "@avwx-ts/awc": "0.5.0",
     "@xmlez/adapter": ">=0.19.0 <1.0.0"
   },
   "engines": {

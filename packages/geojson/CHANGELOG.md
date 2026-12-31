@@ -1,5 +1,17 @@
 # @avwx-ts/geojson
 
+## 0.5.0
+
+### Minor Changes
+
+- 7c360b0: `@avwx-ts/geojson/iwxxm` converts notices of volcano observatories (VONA), with `volcanoObservatoryNoticesToGeoJson`, and quantitative information on concentrations of volcanic ash (QVA), with `volcanicAshConcentrationsToGeoJson`. A hole in an area of IWXXM is now a hole in the polygon; it was filled before, and told to `onReport`.
+
+### Patch Changes
+
+- @avwx-ts/awc@0.5.0
+  - @avwx-ts/derive@0.5.0
+  - @avwx-ts/iwxxm@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

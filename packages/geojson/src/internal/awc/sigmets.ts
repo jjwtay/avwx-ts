@@ -20,7 +20,7 @@ function geometryOf({ area, multiarea, line }: SIGMET): SigmetGeometry | undefin
   const areas = multiarea?.area ?? (area === undefined ? [] : [area]);
   return areas.length === 0 && line !== undefined
     ? lineOf(positionsOf(line))
-    : polygonOf(areas.map(positionsOf));
+    : polygonOf(areas.map((points) => [positionsOf(points)]));
 }
 
 /**

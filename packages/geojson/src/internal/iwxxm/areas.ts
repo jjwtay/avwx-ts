@@ -13,7 +13,7 @@ import type { Report } from "../collection.js";
 import { polygonOf } from "../polygons.js";
 import { smooth } from "../smooth.js";
 import { given } from "./given.js";
-import { isOnEarth, positionsIn } from "./positions.js";
+import { isOnEarth, positionsIn, ringsOnEarth } from "./positions.js";
 import { feetOf, metersOf, type Quantity } from "./quantities.js";
 
 type Segment = NonNullable<Curve["segments"]["AbstractCurveSegment"]>[number];
@@ -76,20 +76,15 @@ export function areaOf(
   const surface = given(volume.AirspaceVolume?.horizontalProjection)?.Surface;
   const patches = surface?.patches.kind === "patches" ? surface.patches.AbstractSurfacePatch : [];
   return polygonOf(
-    (patches ?? []).flatMap((patch) => {
+    (patches ?? []).map((patch) => {
       if (patch.kind !== "PolygonPatch" || patch.exterior === undefined) {
         report(`has an area of an unknown kind, ${patch.kind}`);
         return [];
       }
-      if (patch.interior !== undefined && patch.interior.length > 0) {
-        report("has an area with a hole, which is filled");
-      }
-      const positions = positionsOfRing(patch.exterior.AbstractRing, report);
-      if (!positions.every(isOnEarth)) {
-        report("has a position that is not on the earth");
-        return [];
-      }
-      return [positions];
+      const [edge, ...holes] = [patch.exterior, ...(patch.interior ?? [])].map(
+        ({ AbstractRing: ring }) => positionsOfRing(ring, report),
+      );
+      return ringsOnEarth(edge ?? [], holes, report);
     }),
   );
 }
@@ -101,7 +96,7 @@ export function pointIn(property: PointPropertyType | undefined): Point | undefi
 }
 
 /** A limit in feet: 0 for the ground, and none for one that is not a number, such as `UNL`. */
-function limitOf(limit: Quantity | undefined, report: Report): number | undefined {
+export function limitOf(limit: Quantity | undefined, report: Report): number | undefined {
   return given(limit)?.value === "GND" ? 0 : feetOf(limit, report);
 }
 

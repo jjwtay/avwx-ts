@@ -7,7 +7,7 @@ import { lineOf } from "../lines.js";
 import { polygonOf } from "../polygons.js";
 import { smooth } from "../smooth.js";
 import { childrenOf, elementsIn, nameOf, numbersOf, quantityIn, type XmlNode } from "./nodes.js";
-import { isOnEarth, positionsIn } from "./positions.js";
+import { isOnEarth, onEarth, positionsIn, ringsOnEarth } from "./positions.js";
 import { metersOf } from "./quantities.js";
 
 export type AnyGeometry = Point | LineString | MultiLineString | Polygon | MultiPolygon;
@@ -17,6 +17,16 @@ export interface Shape {
   readonly geometry?: AnyGeometry | undefined;
   readonly line?: readonly Position[];
 }
+
+const SURFACES: ReadonlySet<string> = new Set([
+  "ElevatedSurface",
+  "ElevatedVolume",
+  "Polygon",
+  "Surface",
+]);
+
+/** Whether `node` is a geometry with an area. */
+export const isSurface = (node: XmlNode): boolean => SURFACES.has(nameOf(node));
 
 const listed = (node: XmlNode): readonly Position[] =>
   elementsIn(childrenOf(node), "pos", "posList").flatMap((list) => positionsIn(numbersOf(list)));
@@ -49,15 +59,6 @@ function positionsAlong(nodes: readonly XmlNode[], report: Report): readonly Pos
   });
 }
 
-/** `positions`, or none when one of them is not on the earth, which is then reported. */
-function checked(positions: readonly Position[], report: Report): readonly Position[] {
-  if (positions.every(isOnEarth)) {
-    return positions;
-  }
-  report("has a position that is not on the earth");
-  return [];
-}
-
 /** The geometry of the first of `nodes`. */
 export function shapeOf(nodes: readonly XmlNode[], report: Report): Shape {
   const node = nodes.find((one) => nameOf(one) !== "#text");
@@ -66,21 +67,21 @@ export function shapeOf(nodes: readonly XmlNode[], report: Report): Shape {
   }
   const name = nameOf(node);
   if (name === "Point" || name === "ElevatedPoint") {
-    const [position] = checked(listed(node), report);
+    const [position] = onEarth(listed(node), report);
     return { geometry: position && { type: "Point", coordinates: position } };
   }
   if (name === "Curve" || name === "LineString" || name === "CompositeCurve") {
-    const line = checked(listed(node), report);
+    const line = onEarth(listed(node), report);
     const along = line.length === 0 ? [] : positionsAlong([node], report);
     return { geometry: lineOf(along), line };
   }
-  if (name === "Polygon" || name === "Surface" || name === "ElevatedVolume") {
-    if (elementsIn([node], "interior").length > 0) {
-      report("has an area with a hole, which is filled");
-    }
-    const rings = elementsIn([node], "exterior").map((edge) =>
-      checked(positionsAlong([edge], report), report),
-    );
+  if (isSurface(node)) {
+    const rings = elementsIn([node], "PolygonPatch", "Polygon").map((patch) => {
+      const [edge = [], holes = []] = ["exterior", "interior"].map((side) =>
+        elementsIn([patch], side).map((ring) => positionsAlong([ring], report)),
+      );
+      return ringsOnEarth(edge[0] ?? [], holes, report);
+    });
     return { geometry: polygonOf(rings) };
   }
   report(`has a geometry of an unknown kind, ${name}`);

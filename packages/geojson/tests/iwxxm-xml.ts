@@ -18,11 +18,15 @@ export const report = (kind: string, content: string, text?: string) =>
 export const ring = (positions: string) =>
   `<gml:LinearRing><gml:posList>${positions}</gml:posList></gml:LinearRing>`;
 
-export const volume = (exterior: string, limits = "") =>
-  `<aixm:AirspaceVolume gml:id="v">${limits}<aixm:horizontalProjection><aixm:Surface gml:id="u" srsDimension="2" srsName="http://www.opengis.net/def/crs/EPSG/0/4326"><gml:patches><gml:PolygonPatch><gml:exterior>${exterior}</gml:exterior></gml:PolygonPatch></gml:patches></aixm:Surface></aixm:horizontalProjection></aixm:AirspaceVolume>`;
+/** The edges of an area, and of the holes in it. */
+export const patch = (exterior: string, ...holes: readonly string[]) =>
+  `<gml:PolygonPatch><gml:exterior>${exterior}</gml:exterior>${holes.map((hole) => `<gml:interior>${hole}</gml:interior>`).join("")}</gml:PolygonPatch>`;
 
-export const area = (exterior: string, limits = "") =>
-  `<geometry>${volume(exterior, limits)}</geometry>`;
+export const volume = (exterior: string, limits = "", holes: readonly string[] = []) =>
+  `<aixm:AirspaceVolume gml:id="v">${limits}<aixm:horizontalProjection><aixm:Surface gml:id="u" srsDimension="2" srsName="http://www.opengis.net/def/crs/EPSG/0/4326"><gml:patches>${patch(exterior, ...holes)}</gml:patches></aixm:Surface></aixm:horizontalProjection></aixm:AirspaceVolume>`;
+
+export const area = (exterior: string, limits = "", holes: readonly string[] = []) =>
+  `<geometry>${volume(exterior, limits, holes)}</geometry>`;
 
 export const UNIT = (designator: string) =>
   `<issuingAirTrafficServicesUnit><aixm:Unit gml:id="n"><aixm:timeSlice><aixm:UnitTimeSlice gml:id="ns"><gml:validTime/><aixm:interpretation>SNAPSHOT</aixm:interpretation><aixm:designator>${designator}</aixm:designator></aixm:UnitTimeSlice></aixm:timeSlice></aixm:Unit></issuingAirTrafficServicesUnit>`;

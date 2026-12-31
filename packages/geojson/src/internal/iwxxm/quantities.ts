@@ -37,6 +37,13 @@ const HECTOPASCALS: Readonly<Record<string, number>> = { hPa: 1 };
 const DEGREES: Readonly<Record<string, number>> = { deg: 1 };
 const CELSIUS: Readonly<Record<string, number>> = { Cel: 1 };
 
+/** How many milligrams per cubic meter a unit of concentration has. */
+const MILLIGRAMS_PER_CUBIC_METER: Readonly<Record<string, number>> = {
+  "mg/m3": 1,
+  "g/m3": 1000,
+  "ug/m3": 0.001,
+};
+
 /** `value` with `digits` after the point. */
 const rounded = (value: number, digits: number): number => Number(value.toFixed(digits));
 
@@ -75,3 +82,4 @@ export const inchesOfMercuryOf = roundedTo(INCHES_OF_MERCURY, 2);
 export const hectopascalsOf = roundedTo(HECTOPASCALS, 0);
 export const degreesOf = roundedTo(DEGREES, 0);
 export const celsiusOf = roundedTo(CELSIUS, 1);
+export const milligramsPerCubicMeterOf = roundedTo(MILLIGRAMS_PER_CUBIC_METER, 3);

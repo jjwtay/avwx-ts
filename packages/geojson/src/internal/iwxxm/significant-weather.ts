@@ -1,8 +1,4 @@
-import type {
-  IwxxmDocument,
-  MeteorologicalFeatureType,
-  WAFSSignificantWeatherForecast,
-} from "@avwx-ts/iwxxm";
+import type { IwxxmDocument, WAFSSignificantWeatherForecast } from "@avwx-ts/iwxxm";
 import type { Feature, FeatureCollection, Position } from "geojson";
 
 import type { SignificantWeatherProperties, ToGeoJsonOptions } from "../../types.js";
@@ -13,6 +9,7 @@ import { CLOUD_DISTRIBUTION, CLOUD_TYPE, ICING, PHENOMENA, TURBULENCE } from "./
 import { type AnyGeometry, shapeOf } from "./geometries.js";
 import { codeOf } from "./given.js";
 import { attributeOf, childrenOf, elementsIn, quantityIn, textOf, type XmlNode } from "./nodes.js";
+import { type Phenomenon, phenomenaIn } from "./phenomena.js";
 import { feetOf, knotsOf } from "./quantities.js";
 import { momentOf, momentOfInstant } from "./times.js";
 import { reportsOf } from "./links.js";
@@ -71,13 +68,10 @@ function windOf(
 }
 
 function featuresIn(
-  feature: MeteorologicalFeatureType,
+  { feature, code, properties: nodes, geometry: area, report }: Phenomenon,
   forecast: WAFSSignificantWeatherForecast,
-  report: Report,
 ): readonly WeatherFeature[] {
   const center = feature.originatingCentre ?? forecast.originatingCentre;
-  const nodes = (feature.phenomenonProperty ?? []).flatMap(({ content = [] }) => content);
-  const area = feature.phenomenonGeometry?.content ?? [];
   const common = defined({
     product: "significant-weather" as const,
     centerName: textOf(elementsIn(center.content ?? [], "WorldAreaForecastCentre")[0]),
@@ -85,7 +79,7 @@ function featuresIn(
     issuedAt: momentOfInstant(feature.issueTime ?? forecast.issueTime),
     baseTime: momentOfInstant(feature.phenomenonBaseTime ?? forecast.phenomenonBaseTime),
     validAt: momentOf(feature.phenomenonTime ?? forecast.phenomenonTime),
-    ...hazardIn(codeOf(feature.phenomenon), nodes),
+    ...hazardIn(code, nodes),
   });
   const { geometry, line = [] } = shapeOf(area, report);
   const winds = elementsIn(nodes, "WAFSJetStreamWindSymbol");
@@ -121,14 +115,7 @@ export function significantWeatherToGeoJson(
 ): FeatureCollection<AnyGeometry, SignificantWeatherProperties> {
   return collectionOf(reportsOf(document), "reports", options, (forecast, report) =>
     forecast.kind === "WAFSSignificantWeatherForecast"
-      ? forecast.feature.flatMap(({ MeteorologicalFeature: feature }, index) => {
-          const at = `.feature[${index}]`;
-          if (feature === undefined) {
-            report("is a link, which is not followed", at);
-            return [];
-          }
-          return featuresIn(feature, forecast, (message) => report(message, at));
-        })
+      ? phenomenaIn(forecast, report).flatMap((phenomenon) => featuresIn(phenomenon, forecast))
       : [],
   );
 }

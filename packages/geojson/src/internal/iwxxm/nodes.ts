@@ -48,6 +48,10 @@ export function elementsIn(
   );
 }
 
+/** The text of the first element with `name` in `nodes`, at any depth. */
+export const textIn = (nodes: readonly XmlNode[], name: string): string | undefined =>
+  textOf(elementsIn(nodes, name)[0]);
+
 export const numbersOf = (node: XmlNode): readonly number[] =>
   (textOf(node) ?? "").split(/\s+/).filter(Boolean).map(Number);
 

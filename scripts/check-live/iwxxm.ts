@@ -13,10 +13,11 @@ import { parseMetars } from "@avwx-ts/awc-parser/metar";
 import { parseTafs } from "@avwx-ts/awc-parser/taf";
 import * as awc from "@avwx-ts/geojson/awc";
 import * as iwxxm from "@avwx-ts/geojson/iwxxm";
-import type { MetarProperties, TafProperties, ToGeoJsonReport } from "@avwx-ts/geojson";
+import type { ToGeoJsonReport } from "@avwx-ts/geojson";
 import { saxAdapter } from "@xmlez/adapter-sax";
-import type { FeatureCollection, Geometry, Point } from "geojson";
+import type { FeatureCollection, Geometry } from "geojson";
 
+import { differences } from "./differences.ts";
 import { badFeatures } from "./geojson-problems.ts";
 import { leftOut, NOT_IN_TEXT } from "./left-out.ts";
 
@@ -25,8 +26,6 @@ const TIMEOUT_MS = 30_000;
 /** Stations of all parts of the world. */
 const IDS =
   "KJFK,KDEN,KSFO,PANC,PHNL,CYYZ,CYVR,MMMX,SAEZ,SBGR,SCEL,EGLL,LFPG,EDDF,ESSA,EFHK,LEMD,LIRF,UUEE,HECA,FAOR,HKJK,OMDB,VIDP,VHHH,WSSS,RJTT,RKSI,YSSY,NZAA";
-/** AWC rounds the coordinates in its own XML. */
-const MOST_DEGREES_APART = 0.01;
 
 async function answerOf(query: string): Promise<string> {
   const response = await fetch(`${API}/${query}`, {
@@ -74,38 +73,6 @@ function read(xml: string): { document: IwxxmDocument; problems: readonly string
     problems.add(`${document.reports.length - texts} of ${sent} reports have no raw text`);
   }
   return { document, problems: [...problems] };
-}
-
-type Compared = MetarProperties | TafProperties;
-
-/** The features that have another position or another value for one of `names` than AWC gives. */
-function differences<P extends Compared>(
-  own: FeatureCollection<Point, P>,
-  other: FeatureCollection<Point, P>,
-  keyOf: (properties: P) => string,
-  names: readonly (keyof P & string)[],
-): readonly string[] {
-  const byKey = new Map(own.features.map((feature) => [keyOf(feature.properties), feature]));
-  const compared = other.features.flatMap((feature) => {
-    const same = byKey.get(keyOf(feature.properties));
-    return same === undefined ? [] : [[same, feature] as const];
-  });
-  // Each format is asked for on its own, so a few reports can be newer in one of them.
-  if (compared.length < own.features.length / 2) {
-    return [`only ${compared.length} of ${own.features.length} are in both formats`];
-  }
-  return compared.flatMap(([a, b]) => {
-    const isNear = a.geometry.coordinates.every(
-      (x, index) => Math.abs(x - (b.geometry.coordinates[index] ?? Infinity)) < MOST_DEGREES_APART,
-    );
-    // What is not known in IWXXM is not wrong: AWC leaves out much of it.
-    const wrong = names.filter(
-      (name) => b.properties[name] !== undefined && a.properties[name] !== b.properties[name],
-    );
-    return [...(isNear ? [] : ["position"]), ...wrong].map(
-      (name) => `another ${name} for ${a.properties.rawText}`,
-    );
-  });
 }
 
 /** What is wrong with the IWXXM that AWC sends now, one line for each kind of problem. */
@@ -160,7 +127,7 @@ export async function iwxxmProblems(): Promise<readonly string[]> {
     ...differences(
       awc.tafsToGeoJson(parseTafs(tafXml ?? "", saxAdapter)),
       tafFeatures,
-      // AWC gives neither which probability it is, nor two changes of a kind in another order.
+      // Two changes of a kind can be at the same time. AWC does not give which probability it is.
       ({ stationId, issuedAt, validFrom, validTo, change = "" }) =>
         `${stationId} ${issuedAt} ${validFrom} ${validTo} ${change}`,
       ["visibilitySm", "weather", "rawText"],

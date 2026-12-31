@@ -1,5 +1,15 @@
 # @avwx-ts/geojson
 
+## 0.6.0
+
+### Patch Changes
+
+- 3e189bf: The areas of IWXXM are also converted when they are in `gml:polygonPatches`, as some services write them. SIGMETs, AIRMETs and advisories with such areas had no geometry before, and were left out.
+- Updated dependencies [92c0bea]
+  - @avwx-ts/iwxxm@0.6.0
+  - @avwx-ts/awc@0.6.0
+  - @avwx-ts/derive@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes

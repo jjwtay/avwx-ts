@@ -1,4 +1,4 @@
-import type { IwxxmDocument, IwxxmReport } from "@avwx-ts/iwxxm";
+import type { IwxxmDocument } from "@avwx-ts/iwxxm";
 
 /**
  * The start tag of a report, with the text that AWC writes in a comment right after it:
@@ -19,7 +19,7 @@ const partsOf = (kinds: readonly string[]): RegExp =>
  * @param kinds - The names of the elements that are reports.
  */
 export function withRawTexts(
-  reports: readonly IwxxmReport[],
+  reports: IwxxmDocument["reports"],
   xml: string,
   kinds: readonly string[],
 ): IwxxmDocument["reports"] {

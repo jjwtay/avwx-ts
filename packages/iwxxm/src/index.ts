@@ -3,4 +3,4 @@
  * generated from the schemas of WMO, ICAO, AIXM and the OGC. Run `npm run generate` to rebuild them.
  */
 export type * from "./generated/iwxxm.js";
-export type { IwxxmDocument, IwxxmReport } from "./types.js";
+export type { IwxxmDocument, IwxxmReport, OlderIwxxmVersion } from "./types.js";

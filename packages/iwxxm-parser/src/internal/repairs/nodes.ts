@@ -23,6 +23,10 @@ export function tagLike(element: XmlElement, name: string): string {
   return `${tag.slice(0, tag.indexOf(":") + 1)}${name}`;
 }
 
+/** `element` with another name, in its namespace. */
+export const renamed = (element: XmlElement, name: string): XmlElement =>
+  createElement(tagLike(element, name), getAttributes(element), getChildren(element));
+
 /** The element in `parent` with the `name` of IWXXM. */
 export const childOf = (
   parent: XmlElement | undefined,

@@ -1,6 +1,6 @@
 # @avwx-ts/iwxxm-parser
 
-Parses [IWXXM](https://github.com/wmo-im/iwxxm) 2025-2, the XML for aviation weather of ICAO and WMO, into typed objects, and writes them as XML.
+Parses [IWXXM](https://github.com/wmo-im/iwxxm) 2025-2, the XML for aviation weather of ICAO and WMO, into typed objects, and writes them as XML. Reports of [older versions](#older-versions) are converted.
 
 ```sh
 npm install @avwx-ts/iwxxm-parser @xmlez/adapter-sax
@@ -22,7 +22,7 @@ It reads a bulletin, or a report on its own. To put reports on a map, [`@avwx-ts
 
 ## One kind of report, and writing
 
-`@avwx-ts/iwxxm-parser/elements` has a parse and a build function for each element, such as `parseMETAR` and `buildMeteorologicalBulletin`. In an application, `parseMETAR` alone is about 50 kB compressed, and `parseIwxxm`, which has all kinds, about 145 kB.
+`@avwx-ts/iwxxm-parser/elements` has a parse and a build function for each element, such as `parseMETAR` and `buildMeteorologicalBulletin`. In an application, `parseMETAR` alone is about 50 kB compressed, and `parseIwxxm`, which has all kinds, about 147 kB.
 
 ```ts
 import { parseMETAR } from "@avwx-ts/iwxxm-parser/elements";
@@ -31,6 +31,24 @@ const metar = parseMETAR(xml, saxAdapter);
 ```
 
 These throw at the first error, unless the option `errors` says otherwise.
+
+## Older versions
+
+Many services still send older versions. **`parseIwxxm` converts reports of IWXXM 3.0, 2021-2 and 2023-1 to 2025-2,** so that an application only has to know one. `convertedFrom` is the version that a report had:
+
+```ts
+const [report] = parseIwxxm(xml, saxAdapter).reports;
+report.convertedFrom; // "3.0", or undefined for a report of 2025-2
+```
+
+Most is the same in all of them. What 2025-2 has no place for is left out, and [told to `onReport`](#what-cannot-be-read):
+
+- the state of the runways in a METAR, and the color code in an advisory for volcanic ash,
+- the intensity of space weather without regions. When an advisory has several effects with different intensities, the regions are left out too, since nothing says which intensity they have,
+- which cyclone or volcano is meant in a SIGMET of 3.0 that is about two of them,
+- what is observed in an advisory for a tropical cyclone of 3.0, since 2025-2 needs to know how the intensity changes.
+
+A report is written as 2025-2, also when it was converted. With `olderVersions: false`, only 2025-2 is read. For the functions of `/elements`, `convertingAdapter(saxAdapter)` converts; its documentation has all that differs.
 
 ## IWXXM of the Aviation Weather Center
 
@@ -56,11 +74,11 @@ parseIwxxm(xml, saxAdapter, {
 
 With `errors: "throw"`, a value that does not fit throws an `XmlDataError` instead.
 
-**Only IWXXM 2025-2 is read,** and many services still send older versions. A report of another version that is the whole document always throws. In a bulletin it is left out, like all that cannot be read, so that `reports` can be empty. `onReport` is told which version it has:
+A report of a version that is not read, such as 2.1, throws when it is the whole document. In a bulletin it is left out, so that `reports` can be empty, and `onReport` is told which version it has:
 
 ```text
 /MeteorologicalBulletin/meteorologicalInformation[0]
-expected a report of <http://icao.int/iwxxm/2025-2>, got <{http://icao.int/iwxxm/3.0}VolcanicAshAdvisory>
+expected a report of <http://icao.int/iwxxm/2025-2>, got <{http://icao.int/iwxxm/2.1}TAF>
 ```
 
 ## The raw text

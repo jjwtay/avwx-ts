@@ -74,9 +74,8 @@ export function areaOf(
   report: Report,
 ): Polygon | MultiPolygon | undefined {
   const surface = given(volume.AirspaceVolume?.horizontalProjection)?.Surface;
-  const patches = surface?.patches.kind === "patches" ? surface.patches.AbstractSurfacePatch : [];
   return polygonOf(
-    (patches ?? []).map((patch) => {
+    (surface?.patches.AbstractSurfacePatch ?? []).map((patch) => {
       if (patch.kind !== "PolygonPatch" || patch.exterior === undefined) {
         report(`has an area of an unknown kind, ${patch.kind}`);
         return [];

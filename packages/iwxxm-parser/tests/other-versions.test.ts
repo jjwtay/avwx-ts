@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { ADAPTERS } from "./helpers/adapters.js";
 
 const CURRENT = "http://icao.int/iwxxm/2025-2";
-const OLD = "http://icao.int/iwxxm/3.0";
+const OLD = "http://icao.int/iwxxm/2.1";
 
 const TIME = `<issueTime><gml:TimeInstant gml:id="i"><gml:timePosition>2026-01-01T00:00:00Z</gml:timePosition></gml:TimeInstant></issueTime>`;
 
@@ -23,7 +23,7 @@ const at = (index: number) => `/MeteorologicalBulletin/meteorologicalInformation
 
 const messageFor = (name: string) => `expected a report of <${CURRENT}>, got <{${OLD}}${name}>`;
 
-describe.each(ADAPTERS)("a report of another version in a bulletin, with %s", (_name, adapter) => {
+describe.each(ADAPTERS)("a report of version 2.1 in a bulletin, with %s", (_name, adapter) => {
   /** The kinds of the reports in `xml`, and what is told. */
   function read(xml: string, repairs = true) {
     const told: XmlReadReport[] = [];

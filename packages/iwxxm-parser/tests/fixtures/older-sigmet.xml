@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<collect:MeteorologicalBulletin xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:collect="http://def.wmo.int/collect/2014" gml:id="uuid.239130df-7328-300b-a1c3-80a001b35822" xsi:schemaLocation="http://def.wmo.int/collect/2014 http://schemas.wmo.int/collect/1.2/collect.xsd">
+  <collect:meteorologicalInformation>
+    <iwxxm:SIGMET xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:aixm="http://www.aixm.aero/schema/5.1.1" xmlns:iwxxm="http://icao.int/iwxxm/3.0" xmlns:collect="http://schemas.wmo.int/collect/1.2" xsi:schemaLocation="http://icao.int/iwxxm/3.0 http://schemas.wmo.int/iwxxm/3.0/iwxxm.xsd" gml:id="uuid.f2b9e997-6c79-35b1-9b16-ec3f9aa6fef3" reportStatus="NORMAL" permissibleUsage="OPERATIONAL" translatedBulletinID="WSNT03KKCI311810" translatedBulletinReceptionTime="2026-12-31T18:09:40Z" translationTime="2026-12-31T18:09:40Z" translationCentreDesignator="KWNO" translationCentreName="NCEP Central Operations">
+      <iwxxm:issueTime>
+        <gml:TimeInstant gml:id="uuid.eda54604-ce06-3625-aea3-62742cb03db2">
+          <gml:timePosition>2026-12-31T18:10:00Z</gml:timePosition>
+        </gml:TimeInstant>
+      </iwxxm:issueTime>
+      <iwxxm:issuingAirTrafficServicesUnit>
+        <aixm:Unit gml:id="uuid.a8162a4d-8907-3670-8176-2bf317832169">
+          <aixm:timeSlice>
+            <aixm:UnitTimeSlice gml:id="uuid.f62a6821-b202-3054-89c8-03384162026b">
+              <gml:validTime/>
+              <aixm:interpretation>SNAPSHOT</aixm:interpretation>
+              <aixm:name>KZWY FIC</aixm:name>
+              <aixm:type>FIC</aixm:type>
+              <aixm:designator>KZWY</aixm:designator>
+            </aixm:UnitTimeSlice>
+          </aixm:timeSlice>
+        </aixm:Unit>
+      </iwxxm:issuingAirTrafficServicesUnit>
+      <iwxxm:originatingMeteorologicalWatchOffice>
+        <aixm:Unit gml:id="uuid.9e42974f-04ca-319a-86a4-e76c39cfb500">
+          <aixm:timeSlice>
+            <aixm:UnitTimeSlice gml:id="uuid.2672a0fc-7b48-3b3b-9832-0bd8b013b311">
+              <gml:validTime/>
+              <aixm:interpretation>SNAPSHOT</aixm:interpretation>
+              <aixm:name>KKCI MWO</aixm:name>
+              <aixm:type>MWO</aixm:type>
+              <aixm:designator>KKCI</aixm:designator>
+            </aixm:UnitTimeSlice>
+          </aixm:timeSlice>
+        </aixm:Unit>
+      </iwxxm:originatingMeteorologicalWatchOffice>
+      <iwxxm:issuingAirTrafficServicesRegion>
+        <aixm:Airspace gml:id="uuid.f147e3a9-f391-3c61-b428-762126b22d06">
+          <aixm:timeSlice>
+            <aixm:AirspaceTimeSlice gml:id="uuid.7d124f86-ad90-3b4b-829d-5190d0e42dce">
+              <gml:validTime/>
+              <aixm:interpretation>SNAPSHOT</aixm:interpretation>
+              <aixm:type>FIR</aixm:type>
+              <aixm:designator>KZWY</aixm:designator>
+              <aixm:name>NEW YORK OCEANIC FIR</aixm:name>
+            </aixm:AirspaceTimeSlice>
+          </aixm:timeSlice>
+        </aixm:Airspace>
+      </iwxxm:issuingAirTrafficServicesRegion>
+      <iwxxm:sequenceNumber>CHARLIE 6</iwxxm:sequenceNumber>
+      <iwxxm:validPeriod>
+        <gml:TimePeriod gml:id="uuid.417877ff-b480-39a0-9a16-4ca80325cee5">
+          <gml:beginPosition>2026-12-31T18:10:00Z</gml:beginPosition>
+          <gml:endPosition>2026-12-31T22:10:00Z</gml:endPosition>
+        </gml:TimePeriod>
+      </iwxxm:validPeriod>
+      <iwxxm:phenomenon xlink:href="http://codes.wmo.int/49-2/SigWxPhenomena/FRQ_TS"/>
+      <iwxxm:analysis>
+        <iwxxm:SIGMETEvolvingConditionCollection gml:id="uuid.f66de6f9-8a0e-3950-9838-d0d5497fc687" timeIndicator="OBSERVATION">
+          <iwxxm:phenomenonTime xlink:href="#uuid.eda54604-ce06-3625-aea3-62742cb03db2"/>
+          <iwxxm:member>
+            <iwxxm:SIGMETEvolvingCondition gml:id="uuid.24a74fc5-b28e-3ead-a5b0-cd6370716edc" intensityChange="NO_CHANGE">
+              <iwxxm:geometry>
+                <aixm:AirspaceVolume gml:id="uuid.0a84929f-429f-3e57-ad1a-182dc8cbfee0">
+                  <aixm:upperLimit uom="FL">410</aixm:upperLimit>
+                  <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+                  <aixm:horizontalProjection>
+                    <aixm:Surface gml:id="uuid.e5068ff2-4ac5-37bc-948f-74d16739db72" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                      <gml:patches>
+                        <gml:PolygonPatch>
+                          <gml:exterior>
+                            <gml:LinearRing>
+                              <gml:posList count="5">26.88 -41.53 19.88 -42.98 22.37 -40.08 26.72 -39.98 26.88 -41.53</gml:posList>
+                            </gml:LinearRing>
+                          </gml:exterior>
+                        </gml:PolygonPatch>
+                      </gml:patches>
+                    </aixm:Surface>
+                  </aixm:horizontalProjection>
+                </aixm:AirspaceVolume>
+              </iwxxm:geometry>
+              <iwxxm:directionOfMotion uom="N/A" xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/inapplicable"/>
+              <iwxxm:speedOfMotion uom="[kn_i]">0</iwxxm:speedOfMotion>
+            </iwxxm:SIGMETEvolvingCondition>
+          </iwxxm:member>
+        </iwxxm:SIGMETEvolvingConditionCollection>
+      </iwxxm:analysis>
+    </iwxxm:SIGMET>
+  </collect:meteorologicalInformation>
+  <collect:bulletinIdentifier>A_LSNT03KKCI311810_C_KZWY_20261231181000.xml.gz</collect:bulletinIdentifier>
+</collect:MeteorologicalBulletin>

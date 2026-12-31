@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<collect:MeteorologicalBulletin xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:collect="http://def.wmo.int/collect/2014" gml:id="uuid.048ffbe4-3fea-323b-8b41-ca1aa59d58fc" xsi:schemaLocation="http://def.wmo.int/collect/2014 http://schemas.wmo.int/collect/1.2/collect.xsd">
+  <collect:meteorologicalInformation>
+    <iwxxm:VolcanicAshSIGMET xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:aixm="http://www.aixm.aero/schema/5.1.1" xmlns:iwxxm="http://icao.int/iwxxm/3.0" xmlns:collect="http://schemas.wmo.int/collect/1.2" xmlns:iwxxm-us="http://www.weather.gov/iwxxm-us/3.0" xsi:schemaLocation="http://icao.int/iwxxm/3.0 http://schemas.wmo.int/iwxxm/3.0/iwxxm.xsd http://www.weather.gov/iwxxm-us/3.0 https://nws.weather.gov/schemas/iwxxm-us/3.0/iwxxm-us.xsd" gml:id="uuid.b83c8bbf-c11c-39db-8b1e-0a3f90e5e22a" reportStatus="NORMAL" permissibleUsage="OPERATIONAL" translatedBulletinID="WVUS06KKCI160237" translatedBulletinReceptionTime="2026-10-16T02:37:41Z" translationTime="2026-10-16T02:37:41Z" translationCentreDesignator="KWNO" translationCentreName="NCEP Central Operations">
+      <iwxxm:issueTime>
+        <gml:TimeInstant gml:id="uuid.b5d546a5-10ce-377d-9e5d-cc3ee335ab80">
+          <gml:timePosition>2026-10-16T02:37:00Z</gml:timePosition>
+        </gml:TimeInstant>
+      </iwxxm:issueTime>
+      <iwxxm:issuingAirTrafficServicesUnit>
+        <aixm:Unit gml:id="uuid.08355f19-866a-32f0-a2f9-07c6e4250a94">
+          <aixm:timeSlice>
+            <aixm:UnitTimeSlice gml:id="uuid.3f758cea-4912-373c-94d7-e0f3ea2360fb">
+              <gml:validTime/>
+              <aixm:interpretation>SNAPSHOT</aixm:interpretation>
+              <aixm:name>KKCI FIC</aixm:name>
+              <aixm:type>FIC</aixm:type>
+              <aixm:designator>KKCI</aixm:designator>
+            </aixm:UnitTimeSlice>
+          </aixm:timeSlice>
+        </aixm:Unit>
+      </iwxxm:issuingAirTrafficServicesUnit>
+      <iwxxm:originatingMeteorologicalWatchOffice>
+        <aixm:Unit gml:id="uuid.cb39c229-1601-3a0a-96ea-2f253d65dc4d">
+          <aixm:timeSlice>
+            <aixm:UnitTimeSlice gml:id="uuid.955a7559-63d4-3af6-a4c6-c1ff971a9a62">
+              <gml:validTime/>
+              <aixm:interpretation>SNAPSHOT</aixm:interpretation>
+              <aixm:name>KKCI MWO</aixm:name>
+              <aixm:type>MWO</aixm:type>
+              <aixm:designator>KKCI</aixm:designator>
+            </aixm:UnitTimeSlice>
+          </aixm:timeSlice>
+        </aixm:Unit>
+      </iwxxm:originatingMeteorologicalWatchOffice>
+      <iwxxm:issuingAirTrafficServicesRegion>
+        <aixm:Airspace xmlns:metce="http://def.wmo.int/metce/2013" gml:id="uuid.8a54056d-42b4-36ce-b5aa-ae669824dfea">
+          <aixm:timeSlice>
+            <aixm:AirspaceTimeSlice gml:id="uuid.c2f005b3-2762-3177-88d1-b00aea04ac57">
+              <gml:validTime/>
+              <aixm:interpretation>SNAPSHOT</aixm:interpretation>
+              <aixm:type>FIR</aixm:type>
+              <aixm:designator>KZSE</aixm:designator>
+              <aixm:name>FIR SEATTLE</aixm:name>
+            </aixm:AirspaceTimeSlice>
+          </aixm:timeSlice>
+        </aixm:Airspace>
+      </iwxxm:issuingAirTrafficServicesRegion>
+      <iwxxm:sequenceNumber>NOVEMBER 1</iwxxm:sequenceNumber>
+      <iwxxm:validPeriod>
+        <gml:TimePeriod gml:id="uuid.a18cf688-b075-380b-a2b8-27c004b3c553">
+          <gml:beginPosition>2026-10-16T02:37:00Z</gml:beginPosition>
+          <gml:endPosition>2026-10-16T06:36:00Z</gml:endPosition>
+        </gml:TimePeriod>
+      </iwxxm:validPeriod>
+      <iwxxm:phenomenon xlink:href="http://codes.wmo.int/49-2/SigWxPhenomena/VA"/>
+      <iwxxm:analysis>
+        <iwxxm:VolcanicAshSIGMETEvolvingConditionCollection gml:id="uuid.4c80ed6e-4782-3c8a-a919-8a2eb92580af" timeIndicator="OBSERVATION" volcanoId="VA-ST_HELENS">
+          <iwxxm:phenomenonTime xlink:href="#uuid.b5d546a5-10ce-377d-9e5d-cc3ee335ab80"/>
+          <iwxxm:member>
+            <iwxxm:SIGMETEvolvingCondition gml:id="uuid.8b1d9cd2-2d1b-32a8-a472-a24712228fc9" intensityChange="NO_CHANGE">
+              <iwxxm:geometry>
+                <aixm:AirspaceVolume gml:id="uuid.2fde63c7-c681-37c4-a313-191ee125669b">
+                  <aixm:upperLimit uom="FT">10000</aixm:upperLimit>
+                  <aixm:upperLimitReference>MSL</aixm:upperLimitReference>
+                  <aixm:horizontalProjection>
+                    <aixm:Surface gml:id="uuid.81867e2f-4df9-3836-aad5-0f674f13c2f8" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                      <gml:patches>
+                        <gml:PolygonPatch>
+                          <gml:exterior>
+                            <gml:LinearRing>
+                              <gml:posList count="5">46.77 -122.31 46.58 -122.59 45.98 -122.25 46.22 -121.91 46.77 -122.31</gml:posList>
+                            </gml:LinearRing>
+                          </gml:exterior>
+                        </gml:PolygonPatch>
+                      </gml:patches>
+                    </aixm:Surface>
+                  </aixm:horizontalProjection>
+                </aixm:AirspaceVolume>
+              </iwxxm:geometry>
+              <iwxxm:extension xmlns:metce="http://def.wmo.int/metce/2013">
+                <iwxxm-us:Remarks>
+                  <iwxxm-us:freeText>RPTD BY ACFT DUE TO SUSPENDED ASH, NOT ACTIVE ERUPTION</iwxxm-us:freeText>
+                </iwxxm-us:Remarks>
+              </iwxxm:extension>
+            </iwxxm:SIGMETEvolvingCondition>
+          </iwxxm:member>
+        </iwxxm:VolcanicAshSIGMETEvolvingConditionCollection>
+      </iwxxm:analysis>
+      <iwxxm:eruptingVolcano xmlns:metce="http://def.wmo.int/metce/2013">
+        <metce:Volcano gml:id="uuid.650157fa-b8ff-3df2-b7b6-3ff7ba4ae44c">
+          <metce:name>ST HELENS</metce:name>
+          <metce:position/>
+        </metce:Volcano>
+      </iwxxm:eruptingVolcano>
+    </iwxxm:VolcanicAshSIGMET>
+  </collect:meteorologicalInformation>
+  <collect:bulletinIdentifier>A_LVUS06KKCI160237_C_KSFO_20261016023700.xml.gz</collect:bulletinIdentifier>
+</collect:MeteorologicalBulletin>

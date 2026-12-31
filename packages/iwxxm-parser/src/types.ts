@@ -8,8 +8,9 @@ export interface ParseOptions {
    * and reads on. `"throw"` throws an `XmlDataError` at the first error, and the whole document is lost.
    *
    * With `"report"`, a value that cannot be read is left out, and so is a report without something
-   * that it needs, or one of another version of IWXXM in a bulletin. With either, an element that the types do not have is left out, and a document that is
-   * not XML, or is another one, throws.
+   * that it needs, or one of a version of IWXXM that is not read, in a bulletin. With either, an
+   * element that the types do not have is left out, and a document that is not XML, or is another one,
+   * throws.
    *
    * @defaultValue `"report"`
    */
@@ -29,4 +30,12 @@ export interface ParseOptions {
    * @defaultValue `true`
    */
   readonly repairs?: boolean;
+  /**
+   * Whether reports of IWXXM 3.0, 2021-2 and 2023-1 are converted to 2025-2; `convertingAdapter` of
+   * `@avwx-ts/iwxxm-parser/elements` says how. With `false`, one of them is not read: it throws when it
+   * is the whole document, and is left out of a bulletin.
+   *
+   * @defaultValue `true`
+   */
+  readonly olderVersions?: boolean;
 }

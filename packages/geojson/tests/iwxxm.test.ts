@@ -394,6 +394,17 @@ describe("sigmetsToGeoJson", () => {
     });
   });
 
+  it("has an area whose patches are only for polygons, as other centers write it", () => {
+    const xml = "<gml:LinearRing><gml:posList>0 0 0 1 1 1 0 0</gml:posList></gml:LinearRing>";
+    const [plain, polygons] = [
+      area(xml),
+      area(xml).replaceAll("gml:patches", "gml:polygonPatches"),
+    ];
+    const [expected] = sigmetsToGeoJson(sigmet("SEV_TURB", plain)).features;
+    expect(expected?.geometry.type).toBe("Polygon");
+    expect(sigmetsToGeoJson(sigmet("SEV_TURB", polygons)).features).toEqual([expected]);
+  });
+
   it("has the area that is expected later", () => {
     const { features } = sigmetsToGeoJson(
       sigmet("VA", area(ring("0 0 0 1 1 1 0 0")), area(ring("5 5 5 6 6 6 5 5"))),

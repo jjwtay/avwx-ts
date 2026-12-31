@@ -7,6 +7,7 @@
  * It is not a part of `npm run check`, so that AWC being down never blocks a change. Run it with
  * `npm run check:live`, which builds the packages first.
  */
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { isDeepStrictEqual } from "node:util";
 import process from "node:process";
 import { gunzipSync } from "node:zlib";
@@ -53,6 +54,13 @@ import { leftOut } from "./check-live/left-out.ts";
 
 const TIMEOUT_MS = 30_000;
 const SHOWN = 10;
+
+/**
+ * For how long to try each address of AWC. Node.js gives up after 250 ms, and then fails when the
+ * others cannot be reached, such as those of IPv6 in a network without it.
+ */
+const CONNECT_TIMEOUT_MS = 5000;
+setDefaultAutoSelectFamilyAttemptTimeout(CONNECT_TIMEOUT_MS);
 
 /** What is wrong with the current file of `product`, one line for each kind of problem. */
 async function problemsOf<T extends { readonly data: object }>(

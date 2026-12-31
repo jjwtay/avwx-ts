@@ -6,7 +6,7 @@ There are two kinds of XML for the same weather.
 | --------- | ------------------------------------------------ | -------------------------------------------------------- |
 | Made by   | The Aviation Weather Center of the United States | ICAO and WMO, for weather services everywhere            |
 | Reports   | METAR, TAF, PIREP, SIGMET, G-AIRMET and stations | METAR, SPECI, TAF, SIGMET, AIRMET, advisories, forecasts |
-| Raw text  | Yes                                              | No                                                       |
+| Raw text  | Yes                                              | Only in that of AWC, from a comment                      |
 | Structure | Simple                                           | Deep: it uses the schemas of GML, AIXM and others        |
 | Parser    | [`awc-parser`](/packages/awc-parser)             | [`iwxxm-parser`](/packages/iwxxm-parser)                 |
 

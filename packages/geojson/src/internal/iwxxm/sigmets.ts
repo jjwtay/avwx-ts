@@ -38,7 +38,7 @@ function nameIn(sigmet: AnySigmet): string | undefined {
 /** The areas of now, and those that are expected later. */
 function featuresIn(
   { analysis, forecastPositionAnalysis }: AnalysisAndForecastPositionAnalysisType,
-  ofReport: ReturnType<typeof hazardOfReport>,
+  ofReport: ReturnType<typeof hazardOfReport> & { readonly rawText: string | undefined },
   report: Report,
 ): readonly Feature<SigmetGeometry, SigmetProperties>[] {
   const convert = (
@@ -91,7 +91,7 @@ export function sigmetsToGeoJson(
     if (!isSigmet(sigmet)) {
       return [];
     }
-    const ofReport = hazardOfReport(sigmet, nameIn(sigmet));
+    const ofReport = { ...hazardOfReport(sigmet, nameIn(sigmet)), rawText: sigmet.rawText };
     const collections = [
       ...(sigmet.analysisCollection ?? []),
       ...(sigmet.kind === "TropicalCycloneSIGMET"

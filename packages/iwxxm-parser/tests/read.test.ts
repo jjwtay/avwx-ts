@@ -178,7 +178,7 @@ describe.each(ADAPTERS)("parseIwxxm with %s", (_name, adapter) => {
   });
 
   it.each(["metars", "metar-problems", "tafs", "us-sigmets"])(
-    "reads %s again after writing them, when it is told not to repair them again",
+    "reads %s again after writing them, but the raw text, when it is told not to repair them again",
     (name) => {
       const { reports } = parseIwxxm(fixture(name), adapter);
       const xml = buildMeteorologicalBulletin(
@@ -191,7 +191,7 @@ describe.each(ADAPTERS)("parseIwxxm with %s", (_name, adapter) => {
         adapter,
       );
       expect(parseIwxxm(xml, adapter, { errors: "throw", repairs: false }).reports).toEqual(
-        reports,
+        reports.map((report) => ({ ...report, rawText: undefined })),
       );
     },
   );
@@ -240,7 +240,11 @@ describe("the elements", () => {
   it("are read and written on their own", () => {
     const [, adapter] = ADAPTERS[1]!;
     const taf = parseIwxxm(fixture("tafs"), adapter).reports.find((r) => r.kind === "TAF");
-    expect(taf?.kind === "TAF" && parseTAF(buildTAF(taf, adapter), adapter)).toEqual(taf);
+    // The text is in a comment, which they neither read nor write.
+    expect(taf?.kind === "TAF" && parseTAF(buildTAF(taf, adapter), adapter)).toEqual({
+      ...taf,
+      rawText: undefined,
+    });
   });
 
   it("count the elements with the same name in the path of a report", () => {

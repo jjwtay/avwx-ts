@@ -26,11 +26,15 @@ const AERODROME = `<aerodrome><aixm:AirportHeliport gml:id="a"><aixm:timeSlice><
 const period = (from: string, to: string, name = "phenomenonTime") =>
   `<${name}><gml:TimePeriod gml:id="t${from}${name}"><gml:beginPosition>2026-01-${from}:00:00Z</gml:beginPosition><gml:endPosition>2026-01-${to}:00:00Z</gml:endPosition></gml:TimePeriod></${name}>`;
 
-const metar = (observation: string, isCavok = false) =>
+const metar = (observation: string, isCavok = false, text?: string) =>
   report(
     "METAR",
     `${AERODROME}<observationTime><gml:TimeInstant gml:id="o"><gml:timePosition>2026-01-01T00:00:00Z</gml:timePosition></gml:TimeInstant></observationTime><observation><MeteorologicalAerodromeObservation gml:id="m" cloudAndVisibilityOK="${isCavok}"><airTemperature uom="Cel">-5</airTemperature><dewpointTemperature uom="N/A" xsi:nil="true" nilReason="${NIL}/notObservable"/><qnh uom="hPa">1013</qnh>${observation}</MeteorologicalAerodromeObservation></observation>`,
+    text,
   );
+
+const weatherIn = (name: string, ...codes: readonly string[]) =>
+  codes.map((code) => `<${name} xlink:href="http://codes.wmo.int/306/4678/${code}"/>`).join("");
 
 const wind = (speed: string, uom: string) =>
   `<surfaceWind><AerodromeSurfaceWind variableWindDirection="false"><meanWindDirection uom="deg">240</meanWindDirection><meanWindSpeed uom="${uom}">${speed}</meanWindSpeed></AerodromeSurfaceWind></surfaceWind>`;
@@ -65,6 +69,7 @@ describe("metarsToGeoJson", () => {
         temperatureC: 25,
         dewpointC: 11,
         elevationM: 16,
+        rawText: "METAR SAEZ 262300Z 23006KT CAVOK 25/11 Q1011 NOSIG",
       },
     });
   });
@@ -149,6 +154,21 @@ describe("metarsToGeoJson", () => {
     );
   });
 
+  it("leaves out weather that is not in the raw text, and reports it", () => {
+    const reports: ToGeoJsonReport[] = [];
+    const text = "METAR XXXX 010000Z VBR02KT 7000 -DZ FEW007";
+    const document = metar(
+      `${wind("2", "[kn_i]")}${weatherIn("presentWeather", "-DZ", "BR")}`,
+      false,
+      text,
+    );
+    const { features } = metarsToGeoJson(document, { onReport: (r) => reports.push(r) });
+    expect(features[0]?.properties).toMatchObject({ weather: "-DZ", rawText: text });
+    expect(reports).toEqual([
+      { path: "reports[0]", message: "has weather that is not in its text, BR" },
+    ]);
+  });
+
   it("only has METARs", () => {
     expect(metarsToGeoJson(answer("tafs")).features).toEqual([]);
   });
@@ -180,6 +200,8 @@ describe("tafsToGeoJson", () => {
     });
     expect(first?.properties).not.toHaveProperty("change");
     expect(second?.properties.change).toBe("FM");
+    expect(first?.properties.rawText).toMatch(/^TAF KJFK 262322Z /);
+    expect(second?.properties.rawText).toBe(first?.properties.rawText);
   });
 
   it("has when changes are valid, as AWC has it", () => {
@@ -224,6 +246,27 @@ describe("tafsToGeoJson", () => {
     expect(changes.filter(({ changeCompleteAt }) => changeCompleteAt !== undefined)).toEqual([]);
   });
 
+  it("leaves out weather that is not in the raw text, and reports it", () => {
+    const reports: ToGeoJsonReport[] = [];
+    const document = report(
+      "TAF",
+      `${AERODROME}${period("01T00", "02T00", "validPeriod")}` +
+        forecast(
+          "baseForecast",
+          '<phenomenonTime xlink:href="#t01T00validPeriod"/>',
+          undefined,
+          weatherIn("weather", "GR"),
+        ) +
+        forecast("changeForecast", period("01T10", "02T00"), "FROM", weatherIn("weather", "-SN")),
+      "TAF XXXX 010000Z 0100/0200 9999 GRID34010KT FM011000 4800 -SN",
+    );
+    const { features } = tafsToGeoJson(document, { onReport: (r) => reports.push(r) });
+    expect(features.map(({ properties }) => properties.weather)).toEqual([undefined, "-SN"]);
+    expect(reports).toEqual([
+      { path: "reports[0]", message: "has weather that is not in its text, GR" },
+    ]);
+  });
+
   it("reports a TAF without a forecast", () => {
     const reports: ToGeoJsonReport[] = [];
     tafsToGeoJson(report("TAF", AERODROME), { onReport: (r) => reports.push(r) });
@@ -258,6 +301,11 @@ describe("sigmetsToGeoJson", () => {
       },
     });
     expect(feature?.geometry).toHaveProperty(["coordinates", 0, 0], [-120.125, 48.857]);
+  });
+
+  it("has the raw text of a SIGMET", () => {
+    const { features } = sigmetsToGeoJson(answer("sigmets"));
+    expect(features.at(-1)?.properties.rawText).toMatch(/^WSIE31 EIDB 261944\nEISN SIGMET 02 /);
   });
 
   it("converts the international SIGMETs of AWC", () => {

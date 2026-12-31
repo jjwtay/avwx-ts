@@ -58,7 +58,7 @@ function followed(value: unknown, targets: ReadonlyMap<string, Target>): unknown
  * The reports of `document`, where each property that links to an element of the same report has that
  * element. IWXXM writes so what is the same as before, such as a time, or regions that stay affected.
  */
-export const reportsOf = ({ reports }: IwxxmDocument): readonly IwxxmReport[] =>
+export const reportsOf = ({ reports }: IwxxmDocument): IwxxmDocument["reports"] =>
   reports.map((report) => {
     const part: unknown = report;
     if (!isPart(part) || !hasLink(part)) {

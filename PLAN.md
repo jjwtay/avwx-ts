@@ -72,7 +72,8 @@ A check against the live cache files is a command of its own, `npm run check:liv
 ## GeoJSON
 
 - **One set of properties for both formats,** with the unit in the name, such as `windSpeedKt`. IWXXM is converted to it.
-- **Weather that the raw text does not have is left out,** and reported. AWC finds codes for weather inside of other words: hail in `GRID`, sand in the name `LBSA`, mist in `VBR02KT`. A code stays when any group for weather in the text has it, since AWC also splits and reorders groups, and losing a thunderstorm is worse than a wrong code. So one that another period of the TAF has is not noticed. IWXXM of AWC has the same codes, and keeps them: its raw text is only in a comment, which the parser does not read.
+- **Weather that the raw text does not have is left out,** and reported. AWC finds codes for weather inside of other words: hail in `GRID`, sand in the name `LBSA`, mist in `VBR02KT`. A code stays when any group for weather in the text has it, since AWC also splits and reorders groups, and losing a thunderstorm is worse than a wrong code. So one that another period of the TAF has is not noticed. The same is done for the IWXXM of AWC, which has the same codes.
+- **The raw text of IWXXM** is in a comment that AWC writes after the start tag of each report. An adapter gives no comments, and the METARs of AWC have no identifier, so `parseIwxxm` finds the texts in the XML and gives them to the reports by their order: all of them, or none when they are not as many.
 - **Every feature has the raw text,** where the report has one, and the times that the report has: of an observation, from which and until which it is valid, or the one moment that a G-AIRMET is for.
 - **A TAF is a feature for each forecast period.** Temporary and probable changes are marked as such, not merged.
 - **Areas follow RFC 7946:** closed, counterclockwise, and split where they cross the antimeridian, which SIGMETs of the Pacific do.

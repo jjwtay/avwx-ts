@@ -52,7 +52,7 @@ properties.windSpeedKt; // 14
 - **Altitudes are properties,** and not in the coordinates, which GeoJSON has in meters.
 - **A station with only one coordinate** has a 0 for the other, since the Aviation Weather Center leaves out zeros there.
 
-- **IWXXM has no raw text,** so its features do not have it. Its units are converted and rounded, such as meters per second to whole knots.
+- **IWXXM only has the raw text** when it is in a comment, as the Aviation Weather Center writes it. Its units are converted and rounded, such as meters per second to whole knots.
 - **A SIGMET of IWXXM can have several features:** one for each area, and those with `expectedAt` are where the hazard is expected at that time.
 - **`hazard` says what a feature is,** with the same codes for SIGMETs, advisories and forecasts, such as `TURB`, `ICE`, `VA` or `TC`. `qualifier` is how strong it is, or its name.
 - **Features of an advisory that are expected** have `isForecast`, and all but the volcano have `validAt`.
@@ -72,7 +72,7 @@ metarsToGeoJson(response, {
 });
 ```
 
-Weather that is not in the text of the report is also left out, and told to `onReport`. The Aviation Weather Center seems to find its codes inside of other words too, such as hail (`GR`) in `GRID29013KT`. The document of the parser still has it, as `wx_string`. IWXXM of the center has the same wrong weather, and there it stays, since the parsed document has no raw text to compare it with.
+Weather that is not in the text of the report is also left out, and told to `onReport`. The Aviation Weather Center seems to find its codes inside of other words too, such as hail (`GR`) in `GRID29013KT`. The document of the parser still has it. This is the same for the IWXXM of the center, whose reports have the text too.
 
 These are left out without a report: the flags of a METAR, its precipitation, snow, and its lowest and highest temperatures, the temperatures and the remarks of a TAF, and the vertical gusts of a PIREP. The raw text has them.
 

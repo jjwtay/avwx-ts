@@ -35,6 +35,10 @@ export type IwxxmReport =
 export interface IwxxmDocument {
   /** The file name of the bulletin, when the document is one and has it. */
   readonly bulletinIdentifier?: string;
-  /** The reports, in the order of the document. */
-  readonly reports: readonly IwxxmReport[];
+  /**
+   * The reports, in the order of the document. `rawText` is the text that a report was made from. IWXXM
+   * has no element for it: it is only there when the document has it in a comment, as the Aviation
+   * Weather Center writes it.
+   */
+  readonly reports: readonly (IwxxmReport & { readonly rawText?: string })[];
 }

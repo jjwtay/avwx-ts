@@ -9,9 +9,10 @@ export const NIL = "http://codes.wmo.int/common/nil";
 
 export const parse = (xml: string) => parseIwxxm(xml, saxAdapter, { errors: "throw" });
 
-export const report = (kind: string, content: string) =>
+/** A report. `text` is its raw text, in a comment as AWC writes it. */
+export const report = (kind: string, content: string, text?: string) =>
   parse(
-    `<${kind} ${NAMESPACES} gml:id="r" reportStatus="NORMAL" permissibleUsage="NON-OPERATIONAL"${kind === "METAR" ? ' automatedStation="true"' : ""}><issueTime><gml:TimeInstant gml:id="i"><gml:timePosition>2026-01-01T00:00:00Z</gml:timePosition></gml:TimeInstant></issueTime>${content}</${kind}>`,
+    `<${kind} ${NAMESPACES} gml:id="r" reportStatus="NORMAL" permissibleUsage="NON-OPERATIONAL"${kind === "METAR" ? ' automatedStation="true"' : ""}>${text === undefined ? "" : `<!--TAC: ${text}-->`}<issueTime><gml:TimeInstant gml:id="i"><gml:timePosition>2026-01-01T00:00:00Z</gml:timePosition></gml:TimeInstant></issueTime>${content}</${kind}>`,
   );
 
 export const ring = (positions: string) =>

@@ -193,7 +193,7 @@ export interface HazardArea {
   readonly movementSpeedKt?: number;
   /** `NC` for no change, `INTSF` when it gets stronger, `WKN` when it gets weaker. */
   readonly change?: string;
-  /** Not there for IWXXM, which has no raw text. */
+  /** For IWXXM it is only there when the document has it in a comment, as that of AWC. */
   readonly rawText?: string;
 }
 

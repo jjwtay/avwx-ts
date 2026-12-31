@@ -1,6 +1,6 @@
 {
   "name": "@avwx-ts/derive",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Calculates the ceiling, the flight category (VFR, MVFR, IFR, LIFR), the relative humidity and the wind across a runway from aviation weather.",
   "keywords": [
     "aviation",

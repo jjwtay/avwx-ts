@@ -58,8 +58,8 @@ const NOTHING = /^(?:NSW|\/+)$/;
 export function weatherCodes(weather: string): readonly WeatherCode[] {
   return (
     weather
-      // Some write `VC RA`.
-      .replaceAll(/(?<!\S)VC\s+(?=\S)/g, "VC")
+      // Some write `VC RA` or `- TSRA`.
+      .replaceAll(/(?<!\S)(VC|[-+])\s+(?=\S)/g, "$1")
       .split(/\s+/)
       .filter((code) => code !== "" && !NOTHING.test(code))
       .map((code) => {

@@ -12,7 +12,8 @@ export interface ToGeoJsonReport {
 /** The options of every function that converts to GeoJSON. */
 export interface ToGeoJsonOptions {
   /**
-   * Is called for each report that is left out, and for each value that is not known.
+   * Is called for each report that is left out, and for each value that is not known or
+   * is not in the text of its report.
    *
    * @defaultValue None: they are left out without a sign.
    */
@@ -49,7 +50,10 @@ export interface SurfaceWeather extends Wind {
   readonly visibilityIsMore?: true;
   readonly verticalVisibilityFt?: number;
   readonly altimeterInHg?: number;
-  /** The weather in the codes of the report, such as `-RA BR`. */
+  /**
+   * The weather in the codes of the report, such as `-RA BR`. Codes that AWC gives and that the raw text
+   * does not have are left out.
+   */
   readonly weather?: string;
   readonly clouds?: readonly Clouds[];
 }

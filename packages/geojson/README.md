@@ -72,6 +72,8 @@ metarsToGeoJson(response, {
 });
 ```
 
+Weather that is not in the text of the report is also left out, and told to `onReport`. The Aviation Weather Center seems to find its codes inside of other words too, such as hail (`GR`) in `GRID29013KT`. The document of the parser still has it, as `wx_string`. IWXXM of the center has the same wrong weather, and there it stays, since the parsed document has no raw text to compare it with.
+
 These are left out without a report: the flags of a METAR, its precipitation, snow, and its lowest and highest temperatures, the temperatures and the remarks of a TAF, and the vertical gusts of a PIREP. The raw text has them.
 
 Of IWXXM, the trends, the runway visual ranges, the state of the sea and the recent weather of a METAR are left out, and the temperatures of a TAF. That an advisory expects nothing at a time is only told to `onReport`. Notices of volcano observatories and the information on concentrations of ash have no functions yet.

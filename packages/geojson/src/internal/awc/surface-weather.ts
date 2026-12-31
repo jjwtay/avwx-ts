@@ -1,7 +1,9 @@
 import { ceilingFtAgl, flightCategory } from "@avwx-ts/derive";
 
 import type { SurfaceWeather } from "../../types.js";
+import type { Report } from "../collection.js";
 import { defined, filled, some } from "../defined.js";
+import { weatherInText } from "./weather-in-text.js";
 
 /** What METARs and the periods of TAFs have in common in the documents of AWC. */
 interface Weather {
@@ -23,8 +25,15 @@ interface Weather {
 const numberIn = (text: string | undefined): number | undefined =>
   text !== undefined && /^\d+(?:\.\d+)?$/.test(text) ? Number(text) : undefined;
 
-/** The properties for the weather near the ground. AWC writes `10+` for more than ten miles. */
-export function surfaceWeather(weather: Weather): SurfaceWeather {
+/**
+ * The properties for the weather near the ground. AWC writes `10+` for more than ten miles. `text` is
+ * the raw text of the report, and `report` is told of what is not in it.
+ */
+export function surfaceWeather(
+  weather: Weather,
+  text: string | undefined,
+  report: Report,
+): SurfaceWeather {
   const visibility = weather.visibility_statute_mi;
   const clouds = some(
     weather.sky_condition?.map((layer) =>
@@ -50,6 +59,6 @@ export function surfaceWeather(weather: Weather): SurfaceWeather {
     windSpeedKt: weather.wind_speed_kt,
     windGustKt: weather.wind_gust_kt,
     altimeterInHg: weather.altim_in_hg,
-    weather: filled(weather.wx_string),
+    weather: filled(weatherInText(weather.wx_string, text, report)),
   });
 }

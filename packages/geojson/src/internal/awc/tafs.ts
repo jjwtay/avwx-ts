@@ -2,7 +2,7 @@ import type { Forecast, Response, TAF } from "@avwx-ts/awc/taf";
 import type { FeatureCollection, Point } from "geojson";
 
 import type { TafProperties, ToGeoJsonOptions, WindShear } from "../../types.js";
-import { collectionOf, featuresOf } from "../collection.js";
+import { collectionOf, featuresOf, type Report } from "../collection.js";
 import { defined, filled, some } from "../defined.js";
 import { elevationOf, pointOf } from "./point.js";
 import { surfaceWeather } from "./surface-weather.js";
@@ -16,7 +16,7 @@ function windShearOf(forecast: Forecast): WindShear | undefined {
   return Object.keys(shear).length === 0 ? undefined : shear;
 }
 
-function propertiesOf(taf: TAF, forecast: Forecast): TafProperties {
+function propertiesOf(taf: TAF, forecast: Forecast, report: Report): TafProperties {
   return defined({
     product: "taf" as const,
     stationId: taf.station_id,
@@ -28,7 +28,7 @@ function propertiesOf(taf: TAF, forecast: Forecast): TafProperties {
     change: filled(forecast.change_indicator),
     changeCompleteAt: forecast.time_becoming,
     probabilityPercent: forecast.probability,
-    ...surfaceWeather(forecast),
+    ...surfaceWeather(forecast, taf.raw_text, report),
     windShear: windShearOf(forecast),
     turbulence: some(
       forecast.turbulence_condition?.map((layer) =>
@@ -58,7 +58,7 @@ function propertiesOf(taf: TAF, forecast: Forecast): TafProperties {
  * valid. Periods are not merged: one with a `change` other than `FM` only has what changes.
  *
  * @param response - What `parseTafs` of `@avwx-ts/awc-parser/taf` gives.
- * @param options - What happens with TAFs that are left out.
+ * @param options - What happens with what is left out.
  * @returns The features, in the order of the document. A TAF without a position is left out.
  */
 export function tafsToGeoJson(
@@ -71,8 +71,9 @@ export function tafsToGeoJson(
       report("has no position");
       return [];
     }
-    return (taf.forecast ?? []).flatMap((forecast) =>
-      featuresOf(point, propertiesOf(taf, forecast), report),
-    );
+    return (taf.forecast ?? []).flatMap((forecast, index) => {
+      const reportAt: Report = (message, at = "") => report(message, `.forecast[${index}]${at}`);
+      return featuresOf(point, propertiesOf(taf, forecast, reportAt), report);
+    });
   });
 }

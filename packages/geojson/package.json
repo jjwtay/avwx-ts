@@ -1,6 +1,6 @@
 {
   "name": "@avwx-ts/geojson",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Converts aviation weather to GeoJSON: METAR, TAF, PIREP, SIGMET, G-AIRMET, advisories and significant weather forecasts.",
   "keywords": [
     "aviation",
@@ -53,9 +53,9 @@
     "postpack": "node ../../scripts/source-condition.ts restore"
   },
   "dependencies": {
-    "@avwx-ts/awc": "0.4.0",
-    "@avwx-ts/derive": "0.4.0",
-    "@avwx-ts/iwxxm": "0.4.0",
+    "@avwx-ts/awc": "0.5.0",
+    "@avwx-ts/derive": "0.5.0",
+    "@avwx-ts/iwxxm": "0.5.0",
     "@types/geojson": "^7946.0.16"
   },
   "engines": {

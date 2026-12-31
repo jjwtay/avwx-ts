@@ -1,6 +1,6 @@
 {
   "name": "@avwx-ts/symbols",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Draws the symbols of aviation weather as SVG, or as plain data for a canvas: PIREPs, station plots, wind, and the international charts of significant weather.",
   "keywords": [
     "aviation",

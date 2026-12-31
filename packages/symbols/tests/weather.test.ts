@@ -28,6 +28,8 @@ describe("weatherSymbol", () => {
     ["VCFG", "Fog nearby"],
     ["VC RA", "Rain nearby"],
     ["HZ VC -RA", "Haze, light rain nearby"],
+    ["- TSRA", "Thunderstorm with light rain"],
+    ["+ SHRA BR", "Heavy rain showers, mist"],
     ["+FC", "Tornado"],
     ["UP", "Unknown precipitation"],
   ])("reads %s", (code, label) => {

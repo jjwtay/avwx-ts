@@ -33,6 +33,7 @@ import type {
   PirepProperties,
   SurfaceWeather,
   ToGeoJsonOptions,
+  ToGeoJsonReport,
 } from "@avwx-ts/geojson";
 import { getCacheUrl, type Product } from "@avwx-ts/request";
 import type { XmlAdapter } from "@xmlez/adapter";
@@ -48,13 +49,10 @@ import type { FeatureCollection, Geometry } from "geojson";
 
 import { badFeatures } from "./check-live/geojson-problems.ts";
 import { iwxxmProblems } from "./check-live/iwxxm.ts";
+import { leftOut } from "./check-live/left-out.ts";
 
 const TIMEOUT_MS = 30_000;
 const SHOWN = 10;
-
-const NO_POSITION = "has no position";
-/** AWC does not know the position of some stations: of 4 in 100 on December 26, 2026. */
-const MOST_WITHOUT_POSITION = 0.1;
 
 /** What is wrong with the current file of `product`, one line for each kind of problem. */
 async function problemsOf<T extends { readonly data: object }>(
@@ -81,15 +79,15 @@ async function problemsOf<T extends { readonly data: object }>(
   });
   const reports = Object.values(read.data).find(Array.isArray)?.length ?? 0;
   const sent = Number(/num_results="(\d+)"/.exec(xml)?.[1]);
-  const left: string[] = [];
+  const left: ToGeoJsonReport[] = [];
   const collection = toGeoJson(read, {
-    onReport: ({ path, message }) => left.push(`${path} ${message}`),
+    onReport: (report) => left.push(report),
   }) as FeatureCollection;
   const bad = badFeatures(collection);
   console.log(`${product}: read ${reports} of ${sent}, as ${collection.features.length} features`);
-  const withoutPosition = left.filter((text) => text.endsWith(NO_POSITION)).length;
-  if (withoutPosition > 0) {
-    console.log(`${product}: ${withoutPosition} have no position`);
+  const { notes, problems: tooMuch } = leftOut(left, reports);
+  for (const note of notes) {
+    console.log(`${product}: ${note}`);
   }
   return [
     ...[...counts].slice(0, SHOWN).map(([text, count]) => `${count} times ${text}`),
@@ -100,10 +98,7 @@ async function problemsOf<T extends { readonly data: object }>(
     ...(bad.length === 0
       ? []
       : [`${bad.length} features are not good GeoJSON, such as ${JSON.stringify(bad[0])}`]),
-    ...left.filter((text) => !text.endsWith(NO_POSITION)).slice(0, SHOWN),
-    ...(withoutPosition <= reports * MOST_WITHOUT_POSITION
-      ? []
-      : [`${withoutPosition} have no position`]),
+    ...tooMuch,
     ...compare(
       read,
       collection.features.map(({ properties }) => properties),

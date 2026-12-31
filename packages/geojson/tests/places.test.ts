@@ -30,7 +30,7 @@ describe("metarsToGeoJson", () => {
       metars({
         kind: "METAR",
         ...KENNEDY,
-        raw_text: "METAR KJFK 261951Z ...",
+        raw_text: "METAR KJFK 261951Z -RA ...",
         station_id: "KJFK",
         observation_time: "2026-12-26T19:51:00.000Z",
         metar_type: "METAR",
@@ -80,7 +80,7 @@ describe("metarsToGeoJson", () => {
               { cover: "BKN", baseFtAgl: 2500 },
             ],
             elevationM: 3,
-            rawText: "METAR KJFK 261951Z ...",
+            rawText: "METAR KJFK 261951Z -RA ...",
           },
         },
       ],

@@ -231,8 +231,8 @@ describe.each(ADAPTERS)("parseIwxxm with %s", (_name, adapter) => {
 
   it("throws for another document, and says which version it reads", () => {
     expect(() => parseIwxxm("<html><body/></html>", adapter)).toThrow(XmlDataError);
-    const old = fixture("metar").replaceAll("iwxxm/2025-2", "iwxxm/2023-1");
-    expect(() => parseIwxxm(old, adapter)).toThrow(/2025-2.*2023-1/);
+    const old = fixture("metar").replaceAll("iwxxm/2025-2", "iwxxm/2.1");
+    expect(() => parseIwxxm(old, adapter)).toThrow(/2025-2.*2\.1/);
   });
 });
 

@@ -15,7 +15,9 @@ States. It offers IWXXM too, but marks that as a test, and it has less in it:
 [what is missing](/packages/iwxxm-parser#iwxxm-of-the-aviation-weather-center).
 
 **Use IWXXM** for the documents of another weather service, and for advisories on volcanic
-ash, tropical cyclones and space weather, and for notices of volcano observatories.
+ash, tropical cyclones and space weather, and for notices of volcano observatories. The types
+are those of version 2025-2. Many services still send older versions, which the parser
+[converts](/packages/iwxxm-parser#older-versions).
 
 ## The same GeoJSON
 

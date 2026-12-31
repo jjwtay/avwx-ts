@@ -23,7 +23,7 @@ Supporting libraries for an application that comes later. They parse and build d
 | `@avwx-ts/derive`       | Flight category and ceiling, humidity, and wind across a runway                     | Hand-written   |
 | `@avwx-ts/symbols`      | Station plots, PIREP symbols and wind barbs as SVG and as data, and styles of areas | Hand-written   |
 | `@avwx-ts/iwxxm`        | Types for IWXXM 2025-2                                                              | Generated      |
-| `@avwx-ts/iwxxm-parser` | Parses and builds it                                                                | Generated core |
+| `@avwx-ts/iwxxm-parser` | Parses and builds it, and converts older versions                                   | Generated core |
 
 The two formats have a parser each, unlike in `wms-ts`: the types of AWC are 1,600 lines, and those of IWXXM 50,000.
 
@@ -122,6 +122,11 @@ A check against the live cache files is a command of its own, `npm run check:liv
 - **It is repaired only where nothing has to be guessed,** and so that a repair does no harm once AWC corrects its document, as far as that can be known. `check:live` compares both formats to find out.
 - **One correction of the schema:** `timeIndicator` of a SIGMET becomes optional.
 - **`hazard` has the same codes everywhere,** those of SIGMETs, so that one style takes the features of SIGMETs, advisories and forecasts.
+- **Older versions are converted to 2025-2,** in the document, before it is read. ICAO wants only 2023-1 and later to be exchanged [since November 2025](https://www.icao.int/sites/default/files/APAC/Meetings/2026/2026%20MET%20SG-30/3.%20Working%20Papers/WP18_AI5_HKG_LATEST-STATUS-OF-IWXXM.pdf), but on December 31, 2026 the public server of the National Weather Service still had reports of that year in 3.0, 2021-2 and 2023-1. Of a sample of 339 files, two were in 2025-2.
+  - A parser for each version was the other way. Each one is another 10 MB of TypeScript, 3.0 needs another copy of AIXM, and an application would have to know the types of all of them.
+  - It was tried with the 283 of these files that are older, which have ten kinds of reports. All are read, and three have something that 2025-2 has no place for. Of the 80 examples of WMO, 70 are read in full. The rest only lose what the README lists.
+  - Nothing is guessed: which regions have which intensity, or which analysis and forecast of a SIGMET belong together when there are several. The repairs for AWC are not made to older reports, since AWC was only seen to send 2025-2.
+  - 2.1 is not converted. Its structure is another one, and all that was found in it was from 2019 and 2020.
 - **Links in a document are followed.** A space weather advisory has regions that stay affected as a link to those before.
 - **Areas around the earth or a pole** are in the examples of WMO for space weather, and so is half of the earth for the side of the day. A center of `9999 9999` is left out and reported.
 - **Splines go through all of their positions,** and the directions of their ends are not used, since the example of WMO has placeholders for them.

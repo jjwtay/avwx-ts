@@ -18,8 +18,10 @@ import {
   parseWAFSSignificantWeatherForecast,
 } from "../generated/iwxxm.xml.js";
 import type { ParseOptions } from "../types.js";
+import { convertOlder } from "./converting-adapter.js";
 import { nameOf } from "./name-of.js";
 import { COLLECT, IWXXM } from "./namespaces.js";
+import { withVersions } from "./older-versions/versions.js";
 import { otherVersionsIn } from "./other-versions.js";
 import { parsedAdapter } from "./parsed-adapter.js";
 import { withRawTexts } from "./raw-texts.js";
@@ -92,8 +94,9 @@ function namingVersions(options: ParseOptions, others: ReadonlyMap<string, strin
 
 /**
  * Parses a document of IWXXM 2025-2: a bulletin, or a report on its own. It also reads those of the
- * Aviation Weather Center that are not as the schemas have them; `repairingAdapter` of
- * `@avwx-ts/iwxxm-parser/elements` says what is different in them.
+ * Aviation Weather Center that are not as the schemas have them, and converts those of IWXXM 3.0,
+ * 2021-2 and 2023-1 to 2025-2. `repairingAdapter` and `convertingAdapter` of
+ * `@avwx-ts/iwxxm-parser/elements` say what is different in them.
  *
  * It has the code for every kind of report. When only one is needed, such as `parseMETAR` of
  * `@avwx-ts/iwxxm-parser/elements`, that function alone is much smaller.
@@ -102,11 +105,12 @@ function namingVersions(options: ParseOptions, others: ReadonlyMap<string, strin
  * @param adapter - Parses the XML, such as `saxAdapter` from `@xmlez/adapter-sax`.
  * @param options - What happens with content that cannot be read; see {@link ParseOptions}.
  * @returns The reports, and the identifier of the bulletin. Those of the Aviation Weather Center have
- * their raw text, unless one of the reports could not be read. The build functions do not write it.
- * @throws `XmlDataError` from `@xmlez/adapter` when it is another document, or a report of another
- * version of IWXXM. With `errors: "throw"` also when a bulletin has such a report, which is left out
- * otherwise, and when content does not fit the types; and what the adapter throws when
- * `xml` is not well-formed.
+ * their raw text, unless one of the reports could not be read. A report that was converted has the
+ * version that it had. The build functions write neither.
+ * @throws `XmlDataError` from `@xmlez/adapter` when it is another document, or a report of a version of
+ * IWXXM that is not read. With `errors: "throw"` also when a bulletin has such a report, which is left
+ * out otherwise, and when content does not fit the types; and what the adapter throws when `xml` is not
+ * well-formed.
  *
  * @example
  * ```ts
@@ -122,12 +126,16 @@ export function parseIwxxm(
   adapter: XmlAdapter,
   options: ParseOptions = {},
 ): IwxxmDocument {
-  const document = (options.repairs === false ? adapter : repairingAdapter(adapter)).parse(xml);
+  const { repairs = true, olderVersions = true } = options;
+  const original = (repairs ? repairingAdapter(adapter) : adapter).parse(xml);
+  const document = olderVersions ? convertOlder(original, xml) : original;
+  const finished = (reports: readonly IwxxmReport[]): IwxxmDocument["reports"] =>
+    withRawTexts(document === original ? reports : withVersions(reports, original), xml, KINDS);
   const parsed = parsedAdapter(adapter, document);
   const root = nameOf(document[0]);
   const parse = PARSER_BY_ROOT.get(root);
   if (parse !== undefined) {
-    return { reports: withRawTexts([parse(xml, parsed, readOptions(options))], xml, KINDS) };
+    return { reports: finished([parse(xml, parsed, readOptions(options))]) };
   }
   if (root !== `{${COLLECT}}MeteorologicalBulletin`) {
     throw new XmlDataError("/", `expected a bulletin or a report of <${IWXXM}>, got <${root}>`);
@@ -151,7 +159,7 @@ export function parseIwxxm(
       return [];
     },
   );
-  const reports = withRawTexts(features, xml, KINDS);
+  const reports = finished(features);
   const { bulletinIdentifier } = bulletin;
   return bulletinIdentifier === "" ? { reports } : { bulletinIdentifier, reports };
 }

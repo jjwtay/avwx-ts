@@ -47,13 +47,12 @@ import {
 import { saxAdapter } from "@xmlez/adapter-sax";
 import type { FeatureCollection, Geometry } from "geojson";
 
+import { bodyOf } from "./check-live/body-of.ts";
 import { badFeatures } from "./check-live/geojson-problems.ts";
 import { iwxxmProblems } from "./check-live/iwxxm.ts";
 import { leftOut } from "./check-live/left-out.ts";
 import { notRead } from "./check-live/not-read.ts";
 import { otherCategories } from "./check-live/other-categories.ts";
-
-const TIMEOUT_MS = 30_000;
 
 /**
  * For how long to try each address of AWC. Node.js gives up after 250 ms, and then fails when the
@@ -70,14 +69,7 @@ async function problemsOf<T extends { readonly data: object }>(
   toGeoJson: (response: T, options: ToGeoJsonOptions) => FeatureCollection<Geometry, unknown>,
   compare: (response: T, properties: readonly unknown[]) => readonly string[] = () => [],
 ): Promise<readonly string[]> {
-  const response = await fetch(getCacheUrl(product), {
-    headers: { "user-agent": "avwx-ts-check" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!response.ok) {
-    throw new Error(`${product}: HTTP ${response.status}`);
-  }
-  const xml = gunzipSync(Buffer.from(await response.arrayBuffer())).toString("utf8");
+  const xml = gunzipSync(await bodyOf(getCacheUrl(product))).toString("utf8");
   const told: XmlReadReport[] = [];
   const read = parse(xml, saxAdapter, { onReport: (report) => told.push(report) });
   const reports: readonly unknown[] = Object.values(read.data).find(Array.isArray) ?? [];

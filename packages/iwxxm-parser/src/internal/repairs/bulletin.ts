@@ -6,7 +6,7 @@ import {
   type XmlReplacement,
 } from "@xmlez/adapter";
 
-import { COLLECT, IWXXM } from "../namespaces.js";
+import { COLLECT, isOfAnyVersion } from "../namespaces.js";
 import { isElement, tagLike, withChildren } from "./nodes.js";
 
 /** `property` as often as it has elements, with one in each: the schemas allow no more. */
@@ -30,7 +30,7 @@ export const repairBulletin: XmlReplacement = (bulletin, { nameOf }) => {
     if (name === `{${COLLECT}}meteorologicalInformation`) {
       return oneInEach(node);
     }
-    return name.startsWith(`{${IWXXM}}`)
+    return isOfAnyVersion(name)
       ? [createElement(tagLike(bulletin, "meteorologicalInformation"), {}, [node])]
       : [node];
   });

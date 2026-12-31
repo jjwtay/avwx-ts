@@ -1,5 +1,11 @@
 # @avwx-ts/iwxxm
 
+## 0.4.0
+
+### Minor Changes
+
+- 66f55e9: `parseIwxxm` gives the raw text of the reports of the Aviation Weather Center, which writes it in a comment, as `rawText` of each report. The features of `@avwx-ts/geojson/iwxxm` have it too. Weather that is not in it, such as hail from `GRID29013KT`, is left out of METARs and TAFs and told to `onReport`, as it is for the XML of AWC.
+
 ## 0.3.0
 
 No changes in this release.

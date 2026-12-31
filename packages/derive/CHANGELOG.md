@@ -1,5 +1,11 @@
 # @avwx-ts/derive
 
+## 0.3.0
+
+### Minor Changes
+
+- 780ba10: `relativeHumidityPct` calculates the relative humidity, and `runwayWind` the wind along and across a runway, also for gusts.
+
 ## 0.2.0
 
 No changes in this release.

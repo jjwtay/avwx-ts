@@ -1,5 +1,11 @@
 # @avwx-ts/symbols
 
+## 0.3.0
+
+### Patch Changes
+
+- d45755c: A sign with a space after it is read as a part of the weather: `- TSRA` is a thunderstorm with light rain, and no longer has unknown weather next to it.
+
 ## 0.2.0
 
 ### Minor Changes

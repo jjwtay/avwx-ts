@@ -37,7 +37,7 @@ import type {
   ToGeoJsonReport,
 } from "@avwx-ts/geojson";
 import { getCacheUrl, type Product } from "@avwx-ts/request";
-import type { XmlAdapter } from "@xmlez/adapter";
+import type { XmlAdapter, XmlReadReport } from "@xmlez/adapter";
 import {
   type PirepWeather,
   pirepSymbol,
@@ -51,9 +51,9 @@ import type { FeatureCollection, Geometry } from "geojson";
 import { badFeatures } from "./check-live/geojson-problems.ts";
 import { iwxxmProblems } from "./check-live/iwxxm.ts";
 import { leftOut } from "./check-live/left-out.ts";
+import { notRead } from "./check-live/not-read.ts";
 
 const TIMEOUT_MS = 30_000;
-const SHOWN = 10;
 
 /**
  * For how long to try each address of AWC. Node.js gives up after 250 ms, and then fails when the
@@ -78,28 +78,26 @@ async function problemsOf<T extends { readonly data: object }>(
     throw new Error(`${product}: HTTP ${response.status}`);
   }
   const xml = gunzipSync(Buffer.from(await response.arrayBuffer())).toString("utf8");
-  const counts = new Map<string, number>();
-  const read = parse(xml, saxAdapter, {
-    onReport: ({ path, message }) => {
-      const text = `${path.replace(/\[\d+\]/g, "")}: ${message}`;
-      counts.set(text, (counts.get(text) ?? 0) + 1);
-    },
-  });
-  const reports = Object.values(read.data).find(Array.isArray)?.length ?? 0;
+  const told: XmlReadReport[] = [];
+  const read = parse(xml, saxAdapter, { onReport: (report) => told.push(report) });
+  const reports: readonly unknown[] = Object.values(read.data).find(Array.isArray) ?? [];
   const sent = Number(/num_results="(\d+)"/.exec(xml)?.[1]);
   const left: ToGeoJsonReport[] = [];
   const collection = toGeoJson(read, {
     onReport: (report) => left.push(report),
   }) as FeatureCollection;
   const bad = badFeatures(collection);
-  console.log(`${product}: read ${reports} of ${sent}, as ${collection.features.length} features`);
-  const { notes, problems: tooMuch } = leftOut(left, reports);
-  for (const note of notes) {
+  console.log(
+    `${product}: read ${reports.length} of ${sent}, as ${collection.features.length} features`,
+  );
+  const unread = notRead(told, reports);
+  const { notes, problems: tooMuch } = leftOut(left, reports.length);
+  for (const note of [...unread.notes, ...notes]) {
     console.log(`${product}: ${note}`);
   }
   return [
-    ...[...counts].slice(0, SHOWN).map(([text, count]) => `${count} times ${text}`),
-    ...(reports === sent ? [] : [`${sent - reports} reports are missing`]),
+    ...unread.problems,
+    ...(reports.length === sent ? [] : [`${sent - reports.length} reports are missing`]),
     ...(isDeepStrictEqual(parse(build(read, saxAdapter), saxAdapter, {}), read)
       ? []
       : ["is not the same after writing it"]),

@@ -17,26 +17,18 @@ import type { ToGeoJsonReport } from "@avwx-ts/geojson";
 import { saxAdapter } from "@xmlez/adapter-sax";
 import type { FeatureCollection, Geometry } from "geojson";
 
+import { bodyOf } from "./body-of.ts";
 import { differences } from "./differences.ts";
 import { badFeatures } from "./geojson-problems.ts";
 import { leftOut, NOT_IN_TEXT } from "./left-out.ts";
 
 const API = "https://aviationweather.gov/api/data";
-const TIMEOUT_MS = 30_000;
 /** Stations of all parts of the world. */
 const IDS =
   "KJFK,KDEN,KSFO,PANC,PHNL,CYYZ,CYVR,MMMX,SAEZ,SBGR,SCEL,EGLL,LFPG,EDDF,ESSA,EFHK,LEMD,LIRF,UUEE,HECA,FAOR,HKJK,OMDB,VIDP,VHHH,WSSS,RJTT,RKSI,YSSY,NZAA";
 
-async function answerOf(query: string): Promise<string> {
-  const response = await fetch(`${API}/${query}`, {
-    headers: { "user-agent": "avwx-ts-check" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!response.ok) {
-    throw new Error(`${query}: HTTP ${response.status}`);
-  }
-  return response.text();
-}
+const answerOf = async (query: string): Promise<string> =>
+  (await bodyOf(`${API}/${query}`)).toString("utf8");
 
 /** The reports in `xml`, and what is wrong with them. AWC sends nothing when there are none. */
 function read(xml: string): { document: IwxxmDocument; problems: readonly string[] } {

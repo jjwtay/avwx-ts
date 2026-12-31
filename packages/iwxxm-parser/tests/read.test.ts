@@ -1,6 +1,11 @@
 import type { IwxxmReport } from "@avwx-ts/iwxxm";
 import { parseIwxxm } from "@avwx-ts/iwxxm-parser";
-import { buildMeteorologicalBulletin, buildTAF, parseTAF } from "@avwx-ts/iwxxm-parser/elements";
+import {
+  buildMeteorologicalBulletin,
+  buildTAF,
+  parseLinearRing,
+  parseTAF,
+} from "@avwx-ts/iwxxm-parser/elements";
 import { type XmlAdapter, XmlDataError, type XmlReadReport } from "@xmlez/adapter";
 import { describe, expect, it } from "vitest";
 
@@ -236,5 +241,16 @@ describe("the elements", () => {
     const [, adapter] = ADAPTERS[1]!;
     const taf = parseIwxxm(fixture("tafs"), adapter).reports.find((r) => r.kind === "TAF");
     expect(taf?.kind === "TAF" && parseTAF(buildTAF(taf, adapter), adapter)).toEqual(taf);
+  });
+
+  it("count the elements with the same name in the path of a report", () => {
+    const [, adapter] = ADAPTERS[1]!;
+    const xml = `<gml:LinearRing ${NAMESPACES}><gml:pos>1 2</gml:pos><gml:pointProperty/><gml:pos>x</gml:pos></gml:LinearRing>`;
+    const paths: string[] = [];
+    parseLinearRing(xml, adapter, {
+      errors: "report",
+      onReport: ({ path }) => paths.push(path),
+    });
+    expect(paths).toEqual(["/LinearRing/pos[1]"]);
   });
 });

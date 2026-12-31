@@ -1,5 +1,15 @@
 # @avwx-ts/geojson
 
+## 0.3.0
+
+### Patch Changes
+
+- d45755c: `metarsToGeoJson` and `tafsToGeoJson` of `/awc` leave out weather that is not in the raw text of the report, and tell `onReport`. The Aviation Weather Center seems to find codes inside of other words, such as hail (`GR`) in `GRID29013KT`, which gave hail at the South Pole.
+- Updated dependencies [780ba10]
+  - @avwx-ts/derive@0.3.0
+  - @avwx-ts/awc@0.3.0
+  - @avwx-ts/iwxxm@0.3.0
+
 ## 0.2.0
 
 ### Patch Changes
